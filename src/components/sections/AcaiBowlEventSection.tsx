@@ -126,7 +126,7 @@ export function AcaiBowlEventSection({ locale }: AcaiBowlEventSectionProps) {
                 {event.howItWorks.map((step, index) => (
                   <li key={step}>
                     <span className="font-bold text-lime">{index + 1}.</span>{' '}
-                    {step.replace(/^s*d+[.)]s*/, '')}
+                    {step.replace(/^\s*\d+[.)]\s*/, '')}
                   </li>
                 ))}
               </ol>
