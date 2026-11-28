@@ -15,7 +15,17 @@ export const CONTACT = {
   instagramQrImage: '/brand/instagram-fusionfuelboostco-qr.png',
   venmoQrImage: '/brand/venmo-qr.png',
   venmoHandle: '@FusionFuelBoostCo',
+  zelleQrImage: '/brand/zelle-qr.png',
+  zelleHandle: 'seabreezefusionspot',
+  cashAppQrImage: '/brand/cash-app-qr.png',
+  cashAppHandle: '$fusionfuelboostco',
 } as const;
+
+/** Other ways to pay at checkout besides the primary Venmo QR. */
+export const OTHER_PAYMENT_OPTIONS = [
+  { key: 'zelle', label: 'Zelle', qrImage: CONTACT.zelleQrImage, handle: CONTACT.zelleHandle },
+  { key: 'cashapp', label: 'Cash App', qrImage: CONTACT.cashAppQrImage, handle: CONTACT.cashAppHandle },
+] as const;
 
 /** Online ordering menu (loaded teas, protein coffee, shakes, açaí bowls). */
 export const ORDER_MENU_URL = 'https://menu.fusionfuelboost.com';

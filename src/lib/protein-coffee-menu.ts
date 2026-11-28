@@ -20,8 +20,8 @@ export const PROTEIN_COFFEE = {
     },
   ] as const,
   icedSizes: [
-    { slug: '24oz', name: '24 oz Iced', price: 6.99, variantSuffix: 'ICED24' },
-    { slug: '32oz', name: '32 oz Iced', price: 8.99, variantSuffix: 'ICED32' },
+    { slug: '24oz', name: '24 oz Iced', price: 7.99, variantSuffix: 'ICED24' },
+    { slug: '32oz', name: '32 oz Iced', price: 10.99, variantSuffix: 'ICED32' },
   ] as const,
   /** Hot protein coffee: same flavors as iced, one size only. */
   hotSizes: [{ slug: '12oz-hot', name: '12 oz Hot', price: 7.99, variantSuffix: 'HOT12' }] as const,
@@ -61,12 +61,13 @@ export const PROTEIN_COFFEE = {
     { slug: 'dirty-vanilla-chai', name: 'Dirty Vanilla Chai' },
     { slug: 'caramel-macchiato', name: 'Caramel Macchiato' },
     { slug: 'mocha', name: 'Mocha' },
+    { slug: 'apple-caramel', name: 'Apple Caramel' },
     { slug: 'honey-bear', name: 'Honey Bear' },
     { slug: 'white-pumpkin', name: 'White Pumpkin' },
     { slug: 'cozy-cinnamon-crunch', name: 'Cozy Cinnamon Crunch' },
     { slug: 'campfire-smores', name: 'Campfire S’mores' },
   ],
-  /** Specialty iced coffees cost more per size; hot stays at the flat hot price. */
+  /** Specialty flavors (flyer photos and the tumbler note). */
   specialtyFlavorSlugs: [
     'dirty-vanilla-chai',
     'honey-bear',
@@ -74,7 +75,9 @@ export const PROTEIN_COFFEE = {
     'cozy-cinnamon-crunch',
     'campfire-smores',
   ],
-  specialtyIcedPrices: { '24oz': 8.99, '32oz': 11.99 },
+  /** Only Dirty Vanilla Chai costs more iced; hot stays at the flat hot price. */
+  premiumIcedFlavorSlugs: ['dirty-vanilla-chai'],
+  premiumIcedPrices: { '24oz': 8.99, '32oz': 11.99 },
 } as const;
 
 /** Client flyers used as the product photo when a specialty flavor is selected. */
@@ -103,8 +106,8 @@ export const PROTEIN_COFFEE_SPECIALTY_NOTE =
 export function proteinCoffeeSpecialtyPrices(
   flavorSlug: string
 ): Partial<Record<string, number>> | undefined {
-  return (PROTEIN_COFFEE.specialtyFlavorSlugs as readonly string[]).includes(flavorSlug)
-    ? { ...PROTEIN_COFFEE.specialtyIcedPrices }
+  return (PROTEIN_COFFEE.premiumIcedFlavorSlugs as readonly string[]).includes(flavorSlug)
+    ? { ...PROTEIN_COFFEE.premiumIcedPrices }
     : undefined;
 }
 

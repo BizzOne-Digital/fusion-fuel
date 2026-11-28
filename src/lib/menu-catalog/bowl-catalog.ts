@@ -43,7 +43,7 @@ export function defaultNewBowlType(existingSlugs: string[]): BowlCategoryCatalog
     slug,
     name: 'New bowl',
     description: '',
-    price: 11.99,
+    price: 12.99,
     picksFruits: 2,
     picksToppings: 2,
   };

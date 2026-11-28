@@ -1,4 +1,4 @@
-import { proteinCoffeeIcedPriceCents } from '@/lib/protein-coffee-menu';
+import { PROTEIN_COFFEE, proteinCoffeeIcedPriceCents } from '@/lib/protein-coffee-menu';
 import type {
   LoadedTeaAddOnConfig,
   LoadedTeaSizeConfig,
@@ -71,10 +71,14 @@ export function normalizeProteinCoffeeFlavors(
     return { slug, name, image, hidden: row.hidden, sizePrices };
   });
 
-  // Catalogs saved before specialty flavors existed lack them; add the built-in
-  // specialty flavors (admins can still hide or reprice them).
+  // Catalogs saved before these flavors existed lack them; add the built-in newer
+  // flavors (admins can still hide or reprice them).
+  const addedFlavorSlugs: readonly string[] = [
+    'apple-caramel',
+    ...PROTEIN_COFFEE.specialtyFlavorSlugs,
+  ];
   const specialtyDefaults = defaults.filter(
-    (d) => d.sizePrices && !normalized.some((n) => n.slug === d.slug)
+    (d) => addedFlavorSlugs.includes(d.slug) && !normalized.some((n) => n.slug === d.slug)
   );
   return [...normalized, ...specialtyDefaults.map((d) => ({ ...d }))];
 }

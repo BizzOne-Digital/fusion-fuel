@@ -1301,7 +1301,7 @@ function ProteinShakesAdmin({
         title="Sizes"
         items={data.sizes}
         onChange={(sizes) => setData({ ...data, sizes })}
-        defaultPrice={6.99}
+        defaultPrice={7.99}
       />
       <SectionCard title="Flavors">
         {data.flavors.map((flavor, i) => (
@@ -1869,7 +1869,7 @@ function ProteinTreatsAdmin({
           title="Sizes"
           items={data.pieInACup.sizes}
           onChange={(sizes) => setData({ ...data, pieInACup: { ...data.pieInACup, sizes } })}
-          defaultPrice={4.99}
+          defaultPrice={5.99}
         />
         <p className="text-xs text-zinc-500">
           Optional per-flavor prices override the base size price. Leave blank to use the size price above.

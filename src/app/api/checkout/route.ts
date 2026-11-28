@@ -12,7 +12,7 @@ import { createCheckoutSession, isStripeConfigured } from '@/lib/stripe';
 import { ORDER_NUMBER_PREFIX } from '@/lib/constants';
 import { hasPrice } from '@/lib/utils';
 
-const VENMO_PAYMENT_NOTE = 'Customer confirmed Venmo payment at checkout. Verify payment before fulfilling.';
+const VENMO_PAYMENT_NOTE = 'Customer confirmed payment at checkout (Venmo, Zelle or Cash App). Verify payment before fulfilling.';
 
 export async function POST(request: NextRequest) {
   try {
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       internalNotes: VENMO_PAYMENT_NOTE,
       paymentStatus: 'pending',
       status: 'pending',
-      statusHistory: [{ status: 'pending', changedAt: new Date(), note: 'Venmo payment submitted by customer' }],
+      statusHistory: [{ status: 'pending', changedAt: new Date(), note: 'Payment submitted by customer (Venmo, Zelle or Cash App)' }],
     });
 
     await clearCart(sessionId, customerId);

@@ -41,7 +41,7 @@ export const ACAI_BOWLS_MENU = {
       includes: ['Pistachio sauce', 'Nutella'],
       image: '/images/acai-dubai-bowl.png',
       size: '12 oz',
-      price: 14.99,
+      price: 15.99,
     },
     {
       slug: 'regular-acai-bowl',
@@ -51,7 +51,7 @@ export const ACAI_BOWLS_MENU = {
       picks: { fruits: 3, toppings: 2 },
       image: '/images/acai-regular-bowl.png',
       size: '12 oz',
-      price: 11.99,
+      price: 12.99,
     },
     {
       slug: 'protein-bowl-crunchy-monkey',
@@ -61,7 +61,7 @@ export const ACAI_BOWLS_MENU = {
       picks: { fruits: 2, toppings: 2 },
       image: '/images/acai-protein-bowl-crunchy-monkey.jpg',
       size: '12 oz',
-      price: 11.99,
+      price: 12.99,
     },
     {
       slug: 'tropical-acai-bowl',
@@ -71,7 +71,7 @@ export const ACAI_BOWLS_MENU = {
       picks: { fruits: 3, toppings: 2 },
       image: '/images/acai-tropical-bowl.png',
       size: '12 oz',
-      price: 11.99,
+      price: 12.99,
     },
     {
       slug: 'protein-bowl-berry',
@@ -81,7 +81,7 @@ export const ACAI_BOWLS_MENU = {
       picks: { fruits: 2, toppings: 2 },
       image: '/images/acai-protein-bowl-berry.jpg',
       size: '12 oz',
-      price: 11.99,
+      price: 12.99,
     },
     {
       slug: 'mango-dream-bowl',
@@ -91,7 +91,7 @@ export const ACAI_BOWLS_MENU = {
       picks: { fruits: 3, toppings: 2 },
       image: '/images/acai-mango-dream-bowl.jpg',
       size: '12 oz',
-      price: 11.99,
+      price: 12.99,
     },
   ],
 } as const;
@@ -205,11 +205,11 @@ export function acaiBowlPriceCents(item: AcaiBowlMenuItem): number {
 }
 
 export function acaiBowlsPricingSummary(): string {
-  return `Açaí & tropical bowls ${ACAI_BOWLS_MENU.defaultSize} ${formatUsd(11.99)} · Dubai ${formatUsd(14.99)} · Additional toppings ${formatUsd(1)} each`;
+  return `Açaí & tropical bowls ${ACAI_BOWLS_MENU.defaultSize} ${formatUsd(12.99)} · Dubai ${formatUsd(15.99)} · Additional toppings ${formatUsd(1)} each`;
 }
 
 export function proteinBowlsPricingSummary(): string {
-  return `Protein bowls ${ACAI_BOWLS_MENU.defaultSize} ${formatUsd(11.99)} · Pick 2 fruits and 2 toppings · Additional toppings ${formatUsd(1)} each`;
+  return `Protein bowls ${ACAI_BOWLS_MENU.defaultSize} ${formatUsd(12.99)} · Pick 2 fruits and 2 toppings · Additional toppings ${formatUsd(1)} each`;
 }
 
 /** @deprecated Use acaiBowlsPricingSummary or proteinBowlsPricingSummary */

@@ -63,7 +63,7 @@ async function syncMegaTeas(data: MegaTeasCatalogData) {
     { slug: LOADED_TEA_PRODUCT_SLUG },
     {
       $set: {
-        basePrice: dollarsToCents(size32?.price ?? 8.9),
+        basePrice: dollarsToCents(size32?.price ?? 9.99),
         images: loadedTeas.heroImage?.url
           ? [{ url: loadedTeas.heroImage.url, alt: loadedTeas.heroImage.alt ?? 'Loaded teas' }]
           : undefined,
@@ -71,13 +71,13 @@ async function syncMegaTeas(data: MegaTeasCatalogData) {
           {
             sku: 'FFB-LTEA-24',
             name: loc(size24?.name ?? '24 oz'),
-            price: dollarsToCents(size24?.price ?? 6.9),
+            price: dollarsToCents(size24?.price ?? 7.99),
             inventory: 0,
           },
           {
             sku: 'FFB-LTEA-32',
             name: loc(size32?.name ?? '32 oz'),
-            price: dollarsToCents(size32?.price ?? 8.9),
+            price: dollarsToCents(size32?.price ?? 9.99),
             inventory: 0,
           },
         ],
@@ -273,7 +273,7 @@ async function syncProteinCoffee(data: ProteinCoffeeCatalogData) {
     {
       $set: {
         images: main ? [{ url: main.url, alt: main.alt ?? 'Protein coffee' }] : undefined,
-        basePrice: dollarsToCents(data.sizes[0]?.price ?? 6.99),
+        basePrice: dollarsToCents(data.sizes[0]?.price ?? 7.99),
         variants,
         addInOptions: addInDocs.map((doc) => ({
           addInId: doc._id,
@@ -347,7 +347,7 @@ async function syncProteinShakes(data: ProteinShakesCatalogData) {
           ? [{ url: data.heroImage.url, alt: data.heroImage.alt ?? 'Protein shakes' }]
           : undefined,
         variants,
-        basePrice: dollarsToCents(data.sizes[0]?.price ?? 8.9),
+        basePrice: dollarsToCents(data.sizes[0]?.price ?? 9.99),
         addInOptions: addInDocs.map((doc) => ({
           addInId: doc._id,
           maxQuantity: 5,
@@ -566,7 +566,7 @@ async function syncProteinTreats(data: ProteinTreatsCatalogData) {
           ? [{ url: data.pieInACup.mainImage, alt: data.pieInACup.name }]
           : undefined,
         variants: pieVariants,
-        basePrice: dollarsToCents(data.pieInACup.sizes[0]?.price ?? 4.99),
+        basePrice: dollarsToCents(data.pieInACup.sizes[0]?.price ?? 5.99),
         status: data.pieInACup.hidden ? 'archived' : 'published',
       },
     }

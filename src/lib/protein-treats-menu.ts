@@ -15,9 +15,7 @@ export const PROTEIN_TREATS_MENU = {
       alt: 'Protein truffles in paper cups on a white plate',
     },
     packs: [
-      { slug: '2pk', count: 2, name: '2 pack', label: '2 for $3', price: 3, variantSuffix: '2PK' },
-      { slug: '4pk', count: 4, name: 'Box of 4', label: 'Box of 4', price: 6, variantSuffix: '4PK' },
-      { slug: '10pk', count: 10, name: 'Box of 10', label: 'Box of 10', price: 15, variantSuffix: '10PK' },
+      { slug: '3pk', count: 3, name: '3 truffles', label: '3 truffles per order', price: 4.99, variantSuffix: '3PK' },
     ] as const,
   },
   proteinMiniDonuts: {
@@ -28,7 +26,7 @@ export const PROTEIN_TREATS_MENU = {
       url: '/images/donut.png',
       alt: 'Protein mini donuts with glaze',
     },
-    pack: { count: 4, price: 5 },
+    pack: { count: 4, price: 5.99 },
     flavors: [
       { slug: 'birthday-cake', name: 'Birthday Cake' },
       { slug: 'oreo', name: 'Oreo' },
@@ -49,8 +47,8 @@ export const PROTEIN_TREATS_MENU = {
       alt: 'Pie in a Cup — Snickerdoodle with cinnamon crumb topping',
     },
     sizes: [
-      { slug: '9oz', name: '9 oz', price: 4.99, variantSuffix: '9OZ' },
-      { slug: '16oz', name: '16 oz', price: 8.99, variantSuffix: '16OZ' },
+      { slug: '9oz', name: '9 oz', price: 5.99, variantSuffix: '9OZ' },
+      { slug: '16oz', name: '16 oz', price: 9.99, variantSuffix: '16OZ' },
     ] as const,
     flavors: [
       { slug: 'oreo', name: 'Oreo', image: '/images/pie-in-a-cup/oreo.png' },
@@ -183,7 +181,7 @@ export function proteinTreatPackLabel(item: ProteinTreatMenuItem): string {
   if (item.kind === 'protein-truffles') {
     return PROTEIN_TREATS_MENU.proteinTruffles.packs
       .map((pack) =>
-        pack.count === 2 ? `2 for ${formatUsd(pack.price)}` : `${pack.name} ${formatUsd(pack.price)}`
+        `${pack.name} ${formatUsd(pack.price)}`
       )
       .join(' · ');
   }
@@ -251,7 +249,7 @@ export function proteinTreatPricingSummary(): string {
     .join(' · ');
 
   return [
-    `${proteinTruffles.name}: ${proteinTruffles.packs.map((pack) => (pack.count === 2 ? `2 for ${formatUsd(pack.price)}` : `${pack.name} ${formatUsd(pack.price)}`)).join(' · ')}`,
+    `${proteinTruffles.name}: ${proteinTruffles.packs.map((pack) => (`${pack.name} ${formatUsd(pack.price)}`)).join(' · ')}`,
     `${proteinMiniDonuts.name}: ${proteinMiniDonuts.pack.count} for ${formatUsd(proteinMiniDonuts.pack.price)}`,
     `${pieInACup.name}: ${pieLine}`,
   ].join(' · ');

@@ -64,7 +64,7 @@ export function ProteinTreatProductDetail({ product, locale, catalog }: ProteinT
     }));
   }, [catalog]);
 
-  const [packSlug, setPackSlug] = useState<string>(trufflePacks[0]?.slug ?? '2pk');
+  const [packSlug, setPackSlug] = useState<string>(trufflePacks[0]?.slug ?? '3pk');
   const [flavorSlug, setFlavorSlug] = useState('');
 
   const menuItem = proteinTreatMenuItem(product.slug);

@@ -5,15 +5,15 @@ function formatUsd(amount: number): string {
 }
 
 export const LOADED_TEA_STANDARD_PRICES = {
-  '24oz': 6.9,
-  '32oz': 8.9,
+  '24oz': 7.99,
+  '32oz': 9.99,
 } as const;
 
 export const LOADED_TEA_PREMIUM_SLUGS = ['mango-breeze', 'yellowstone'] as const;
 
 export const LOADED_TEA_PREMIUM_PRICES = {
-  '24oz': 6.9,
-  '32oz': 8.9,
+  '24oz': 7.99,
+  '32oz': 9.99,
 } as const;
 
 export const LOADED_TEAS_MENU = {
@@ -56,13 +56,13 @@ export const LOADED_TEAS_MENU = {
       slug: 'ltea-extra-caffeine',
       name: 'NRG',
       description: '45–85 mg energy boost',
-      price: 2,
+      price: 3,
     },
     {
       slug: 'ltea-fat-reducing-shot',
       name: 'Fat Reducing Shot',
       description: 'Targets belly fat & control hunger (optional flavors)',
-      price: 6,
+      price: 7,
     },
     {
       slug: 'ltea-nitric-oxide',

@@ -90,7 +90,7 @@ function buildBowlDefaults(kind: 'acai' | 'protein'): BowlCategoryCatalogData {
       name: item.name,
       description: item.description,
       image: item.image,
-      price: item.price ?? 11.99,
+      price: item.price ?? 12.99,
       picksFruits: item.picks.fruits,
       picksToppings: item.picks.toppings ?? 0,
       includes: 'includes' in item && item.includes ? [...item.includes] : undefined,

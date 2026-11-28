@@ -5,7 +5,7 @@ function formatUsd(amount: number): string {
 }
 
 export const PROTEIN_SHAKE_PRICES = {
-  '24oz': 8.9,
+  '24oz': 9.99,
   '32oz': 10.9,
 } as const;
 
@@ -95,7 +95,7 @@ export const PROTEIN_SHAKES_MENU = {
     { slug: 'pshk-creatine', name: 'Creatine', price: 2.0 },
     { slug: 'pshk-greens-blend', name: 'Greens Blend', price: 2.0 },
     { slug: 'pshk-immunity-support', name: 'Immunity Support', price: 2.0 },
-    { slug: 'pshk-fat-reducing-shot', name: 'Fat-Reducing Shot', price: 6.0 },
+    { slug: 'pshk-fat-reducing-shot', name: 'Fat-Reducing Shot', price: 7.0 },
   ] as const,
 } as const;
 

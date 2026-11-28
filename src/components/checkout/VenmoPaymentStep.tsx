@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { VENMO_CHECKOUT } from '@/lib/brand-content';
+import { OTHER_PAYMENT_OPTIONS, VENMO_CHECKOUT } from '@/lib/brand-content';
 import { getVenmoInstructions } from '@/lib/marketing-i18n';
 import { formatPrice } from '@/lib/utils';
 import type { OrderTotals } from '@/types';
@@ -43,6 +43,30 @@ export function VenmoPaymentStep({ totals, confirmed, onConfirmedChange }: Venmo
             {t('venmoHandle')}: <span className="font-semibold text-carbon">{VENMO_CHECKOUT.handle}</span>
           </p>
           <p className="mt-4 text-xs text-grey">{getVenmoInstructions(locale)}</p>
+        </div>
+      </div>
+
+      <div className="mt-6 border-t border-grey/15 pt-6">
+        <p className="text-center text-sm font-semibold text-carbon sm:text-left">
+          {locale === 'es' ? 'También puedes pagar con' : 'You can also pay with'}
+        </p>
+        <div className="mt-4 grid gap-6 sm:grid-cols-2">
+          {OTHER_PAYMENT_OPTIONS.map((option) => (
+            <div key={option.key} className="flex flex-col items-center gap-3 text-center">
+              <div className="relative h-52 w-52 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-lg">
+                <Image
+                  src={option.qrImage}
+                  alt={`${option.label} QR code for Fusion Fuel & Boost Co.`}
+                  fill
+                  className="object-contain p-2"
+                  sizes="208px"
+                />
+              </div>
+              <p className="text-sm text-grey">
+                {option.label}: <span className="font-semibold text-carbon">{option.handle}</span>
+              </p>
+            </div>
+          ))}
         </div>
       </div>
 
