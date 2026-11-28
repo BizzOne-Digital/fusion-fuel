@@ -14,6 +14,7 @@ const CATEGORY_NAME_ES: Record<string, string> = {
   'protein-shakes': 'Batidos de Proteína',
   waffles: 'Waffles',
   'protein-treats': 'Treats de Proteína',
+  'dirty-sodas': 'Kits de Dirty Soda para Llevar',
   'bulk-products': 'Productos de Bienestar al Mayoreo',
   donuts: 'Donuts',
   'new-and-seasonal-items': 'Novedades y Temporada',

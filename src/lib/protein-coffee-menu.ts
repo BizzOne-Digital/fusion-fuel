@@ -8,7 +8,7 @@ export const PROTEIN_COFFEE_PRODUCT_SLUG = 'protein-coffee';
 
 export const PROTEIN_COFFEE = {
   headline: 'Protein Coffee',
-  servingNote: 'Iced only — 24 oz & 32 oz',
+  servingNote: 'Iced 24 oz & 32 oz — Hot 12 oz',
   galleryImages: [
     {
       url: '/images/protein-coffee/iced-lineup.png',
@@ -23,6 +23,8 @@ export const PROTEIN_COFFEE = {
     { slug: '24oz', name: '24 oz Iced', price: 6.99, variantSuffix: 'ICED24' },
     { slug: '32oz', name: '32 oz Iced', price: 8.99, variantSuffix: 'ICED32' },
   ] as const,
+  /** Hot protein coffee: same flavors as iced, one size only. */
+  hotSizes: [{ slug: '12oz-hot', name: '12 oz Hot', price: 7.99, variantSuffix: 'HOT12' }] as const,
   optionalAddOns: [
     { slug: 'pcof-collagen', name: 'Collagen', price: 3.0 },
     { slug: 'pcof-fiber-unflavored', name: 'Fiber (Unflavored)', price: 2.0 },
@@ -59,18 +61,66 @@ export const PROTEIN_COFFEE = {
     { slug: 'dirty-vanilla-chai', name: 'Dirty Vanilla Chai' },
     { slug: 'caramel-macchiato', name: 'Caramel Macchiato' },
     { slug: 'mocha', name: 'Mocha' },
+    { slug: 'honey-bear', name: 'Honey Bear' },
+    { slug: 'white-pumpkin', name: 'White Pumpkin' },
+    { slug: 'cozy-cinnamon-crunch', name: 'Cozy Cinnamon Crunch' },
+    { slug: 'campfire-smores', name: 'Campfire S’mores' },
   ],
+  /** Specialty iced coffees cost more per size; hot stays at the flat hot price. */
+  specialtyFlavorSlugs: [
+    'dirty-vanilla-chai',
+    'honey-bear',
+    'white-pumpkin',
+    'cozy-cinnamon-crunch',
+    'campfire-smores',
+  ],
+  specialtyIcedPrices: { '24oz': 8.99, '32oz': 11.99 },
 } as const;
+
+/** Client flyers used as the product photo when a specialty flavor is selected. */
+const SPECIALTY_IMAGES: Record<string, string> = {
+  'honey-bear': '/images/protein-coffee/specialty/honey-bear.png',
+  'white-pumpkin': '/images/protein-coffee/specialty/white-pumpkin.png',
+  'cozy-cinnamon-crunch': '/images/protein-coffee/specialty/cozy-cinnamon-crunch.png',
+  'campfire-smores': '/images/protein-coffee/specialty/campfire-smores.png',
+  'dirty-vanilla-chai': '/images/protein-coffee/specialty/specialty-lineup.png',
+};
+
+export function proteinCoffeeSpecialtyImage(flavorSlug: string): string | undefined {
+  return SPECIALTY_IMAGES[flavorSlug];
+}
+
+export const PROTEIN_COFFEE_FLAVOR_DESCRIPTIONS: Record<string, string> = {
+  'honey-bear':
+    'House blend protein coffee, honey + brown sugar cinnamon syrups, vanilla cold foam + Teddy Grahams.',
+  'dirty-vanilla-chai': 'House blend coffee + French vanilla + chai herbal tea + cinnamon.',
+};
+
+export const PROTEIN_COFFEE_SPECIALTY_NOTE =
+  'Specialty iced coffees can be served in a 24 oz reusable plastic snow globe tumbler, individually boxed, for an additional fee.';
+
+/** Per-size price overrides for a specialty flavor; undefined for standard flavors. */
+export function proteinCoffeeSpecialtyPrices(
+  flavorSlug: string
+): Partial<Record<string, number>> | undefined {
+  return (PROTEIN_COFFEE.specialtyFlavorSlugs as readonly string[]).includes(flavorSlug)
+    ? { ...PROTEIN_COFFEE.specialtyIcedPrices }
+    : undefined;
+}
 
 export type ProteinCoffeeFlavor = (typeof PROTEIN_COFFEE.flavors)[number];
 
+/** Every size offered, iced first then hot. */
+export const PROTEIN_COFFEE_SIZES = [...PROTEIN_COFFEE.icedSizes, ...PROTEIN_COFFEE.hotSizes] as const;
+
+/** Static price lookup for any size (iced or hot). */
 export function proteinCoffeeIcedPriceCents(sizeSlug: string): number {
-  const size = PROTEIN_COFFEE.icedSizes.find((entry) => entry.slug === sizeSlug);
+  const size = PROTEIN_COFFEE_SIZES.find((entry) => entry.slug === sizeSlug);
   return size ? Math.round(size.price * 100) : 0;
 }
 
 export function proteinCoffeePricingSummary(): string {
-  return PROTEIN_COFFEE.icedSizes
+  return PROTEIN_COFFEE_SIZES
     .map((size) => `${size.name} ${formatUsd(size.price)}`)
     .join(' · ');
 }
@@ -124,7 +174,7 @@ export function proteinCoffeeFlavorList(): string {
 }
 
 export function proteinCoffeeProductShortDescription(): string {
-  return 'Iced protein coffee — choose your flavor, size, and add-ons.';
+  return 'Iced or hot protein coffee — choose your flavor, size, and add-ons.';
 }
 
 export function proteinCoffeeProductDescriptionHtml(): string {

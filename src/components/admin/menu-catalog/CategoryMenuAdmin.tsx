@@ -1161,14 +1161,14 @@ function ProteinCoffeeAdmin({
         />
       </SectionCard>
       <CatalogSizesEditor
-        title="Iced sizes"
+        title="Sizes (iced and hot)"
         items={data.sizes}
         onChange={(sizes) => setData({ ...data, sizes })}
         defaultPrice={7.99}
       />
       <SectionCard title="Flavors">
         <p className="text-xs text-zinc-500">
-          Optional: set a custom price per size for a flavor. Leave blank to use the iced size price above.
+          Optional: set a custom price per size for a flavor. Leave blank to use the size price above.
         </p>
         {data.flavors.map((flavor, i) => (
           <div key={flavor.slug} className="space-y-3 border-b border-zinc-100 pb-4">

@@ -13,6 +13,9 @@ import { AddInSelector } from '@/components/products/AddInSelector';
 import { resolveProteinCoffeeSizePriceCents } from '@/lib/menu-catalog/protein-coffee-catalog';
 import {
   PROTEIN_COFFEE,
+  PROTEIN_COFFEE_SIZES,
+  PROTEIN_COFFEE_FLAVOR_DESCRIPTIONS,
+  PROTEIN_COFFEE_SPECIALTY_NOTE,
   isProteinCoffeeProduct,
   proteinCoffeeFlavorImage,
   proteinCoffeeFlavorNote,
@@ -45,7 +48,7 @@ export function ProteinCoffeeProductDetail({
     if (fromCatalog.length > 0) {
       return fromCatalog.map((s) => ({ slug: s.slug, name: s.name, price: s.price }));
     }
-    return PROTEIN_COFFEE.icedSizes.map((s) => ({ slug: s.slug, name: s.name, price: s.price }));
+    return PROTEIN_COFFEE_SIZES.map((s) => ({ slug: s.slug, name: s.name, price: s.price }));
   }, [catalog]);
 
   const flavors = useMemo(() => {
@@ -135,7 +138,12 @@ export function ProteinCoffeeProductDetail({
       productId: String(product._id),
       quantity: 1,
       variantSku,
-      notes: proteinCoffeeFlavorNote(selectedFlavor.name),
+      notes: [
+        proteinCoffeeFlavorNote(selectedFlavor.name),
+        icedSizes.find((size) => size.slug === sizeSlug)?.name,
+      ]
+        .filter(Boolean)
+        .join(' — '),
       addIns: Object.entries(selectedAddIns)
         .filter(([, quantity]) => quantity > 0)
         .map(([addInId, quantity]) => ({ addInId, quantity })),
@@ -187,6 +195,12 @@ export function ProteinCoffeeProductDetail({
                 ]}
               />
             </div>
+            {flavorSlug && PROTEIN_COFFEE_FLAVOR_DESCRIPTIONS[flavorSlug] && (
+              <p className="mt-3 text-sm text-grey">{PROTEIN_COFFEE_FLAVOR_DESCRIPTIONS[flavorSlug]}</p>
+            )}
+            {flavorSlug && (PROTEIN_COFFEE.specialtyFlavorSlugs as readonly string[]).includes(flavorSlug) && (
+              <p className="mt-2 text-xs text-grey">{PROTEIN_COFFEE_SPECIALTY_NOTE}</p>
+            )}
           </div>
 
           <div>

@@ -5,7 +5,7 @@ import {
   MYOLT_OPTIONAL_ADDONS,
   type MyoltOptionalAddonKey,
 } from '@/lib/make-your-own-loaded-tea-menu';
-import { PROTEIN_COFFEE } from '@/lib/protein-coffee-menu';
+import { PROTEIN_COFFEE, PROTEIN_COFFEE_SIZES, proteinCoffeeSpecialtyImage, proteinCoffeeSpecialtyPrices } from '@/lib/protein-coffee-menu';
 import { PROTEIN_SHAKES_MENU } from '@/lib/protein-shakes-menu';
 import { PROTEIN_TREATS_MENU } from '@/lib/protein-treats-menu';
 import { WAFFLES_MENU } from '@/lib/waffles-menu';
@@ -101,12 +101,17 @@ function buildBowlDefaults(kind: 'acai' | 'protein'): BowlCategoryCatalogData {
 function buildProteinCoffeeDefaults(): ProteinCoffeeCatalogData {
   return {
     mainImages: PROTEIN_COFFEE.galleryImages.map((img) => ({ url: img.url, alt: img.alt })),
-    sizes: PROTEIN_COFFEE.icedSizes.map((s) => ({
+    sizes: PROTEIN_COFFEE_SIZES.map((s) => ({
       slug: s.slug,
       name: s.name,
       price: s.price,
     })),
-    flavors: PROTEIN_COFFEE.flavors.map((f) => ({ slug: f.slug, name: f.name })),
+    flavors: PROTEIN_COFFEE.flavors.map((f) => ({
+      slug: f.slug,
+      name: f.name,
+      image: proteinCoffeeSpecialtyImage(f.slug),
+      sizePrices: proteinCoffeeSpecialtyPrices(f.slug),
+    })),
     addOns: PROTEIN_COFFEE.optionalAddOns.map((a) => ({
       slug: a.slug,
       name: a.name,

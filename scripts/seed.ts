@@ -22,7 +22,7 @@ import SiteSettings from '../src/models/SiteSettings';
 import { SITE_IMAGES, getCategoryImage, getServiceImage } from '../src/lib/site-images';
 import { FLAVOR_IMAGE_BY_SLUG } from '../src/lib/flavor-image-manifest';
 import { CATERING_TAGLINE, CONTACT, DELIVERY, acaiBowlEventServiceHtml, ACAI_BOWL_EVENT, flavorIngredientsHtml, HOME_HERO, LOADED_TEAS, MONTHLY_TEA_CLUB, monthlyTeaClubServiceHtml } from '../src/lib/brand-content';
-import { PROTEIN_COFFEE, proteinCoffeeIcedPriceCents, proteinCoffeeOptionalAddInSlugs, proteinCoffeeProductDescriptionHtml, proteinCoffeeProductShortDescription, PROTEIN_COFFEE_PRODUCT_SLUG } from '../src/lib/protein-coffee-menu';
+import { PROTEIN_COFFEE, PROTEIN_COFFEE_SIZES, proteinCoffeeIcedPriceCents, proteinCoffeeOptionalAddInSlugs, proteinCoffeeProductDescriptionHtml, proteinCoffeeProductShortDescription, PROTEIN_COFFEE_PRODUCT_SLUG } from '../src/lib/protein-coffee-menu';
 import { MEGA_TEA_KIT_COLLECTIONS, MEGA_TEA_KITS_MENU, MAKE_YOUR_OWN_MEGA_TEA_KIT, MEGA_TEA_KIT_PRODUCT_SLUG, megaTeaKitDescriptionHtml, megaTeaKitOptionalAddInSlugs, megaTeaKitPriceCents, megaTeaKitPricingSummary, megaTeaKitProductName, megaTeaKitShortDescription } from '../src/lib/mega-tea-kits-menu';
 import { MENU_FLAVORS } from '../src/lib/menu-flavors';
 import { LOADED_TEAS_MENU, LOADED_TEA_PRODUCT_SLUG, loadedTeaOptionalAddInSlugs, loadedTeaProductDescriptionHtml, loadedTeaProductShortDescription, loadedTeaSizePriceCents } from '../src/lib/loaded-teas-menu';
@@ -533,7 +533,8 @@ async function seedCategories(): Promise<Record<string, Types.ObjectId>> {
     { slug: 'protein-shakes', name: 'Protein Shakes', order: 6 },
     { slug: 'waffles', name: 'Waffles', order: 7 },
     { slug: 'protein-treats', name: 'Protein Treats', order: 8 },
-    { slug: 'bulk-products', name: 'Bulk Wellness Product', order: 9 },
+    { slug: 'dirty-sodas', name: 'Dirty Soda To-Go Kits', order: 9 },
+    { slug: 'bulk-products', name: 'Bulk Wellness Product', order: 10 },
   ];
 
   const ids: Record<string, Types.ObjectId> = {};
@@ -1192,7 +1193,7 @@ async function seedProteinCoffeeProducts(
         categoryId: categoryIds['protein-coffee'],
         images: productImages,
         basePrice: proteinCoffeeIcedPriceCents('24oz'),
-        variants: PROTEIN_COFFEE.icedSizes.map((size) => ({
+        variants: PROTEIN_COFFEE_SIZES.map((size) => ({
           sku: `${sku}-${size.variantSuffix}`,
           name: loc(size.name),
           price: proteinCoffeeIcedPriceCents(size.slug),

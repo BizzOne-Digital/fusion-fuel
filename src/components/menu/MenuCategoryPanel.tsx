@@ -8,6 +8,8 @@ import { MONTHLY_TEA_CLUB_MENU } from '@/lib/monthly-tea-club-menu';
 import { BulkProductsCategoryExplorer } from '@/components/menu/BulkProductsCategoryExplorer';
 import { MonthlyTeaClubCategoryExplorer } from '@/components/menu/MonthlyTeaClubCategoryExplorer';
 import { BowlsMenuCategorySection } from '@/components/menu/BowlsMenuCategorySection';
+import { DirtySodaCategoryExplorer } from '@/components/menu/DirtySodaCategoryExplorer';
+import { DIRTY_SODA_MENU } from '@/lib/dirty-soda-menu';
 import type { IFlavor } from '@/models/Flavor';
 import type { IProduct } from '@/models/Product';
 import type { IProductCategory } from '@/models/ProductCategory';
@@ -52,6 +54,7 @@ function isMenuSpotlightCategory(slug: string): boolean {
   return (
     slug === 'mega-teas' ||
     slug === BULK_PRODUCTS_MENU.slug ||
+    slug === DIRTY_SODA_MENU.slug ||
     slug === MONTHLY_TEA_CLUB_MENU.slug
   );
 }
@@ -86,6 +89,8 @@ export function MenuCategoryPanel({
           <ProteinShakesCategoryExplorer locale={locale} />
         ) : category.slug === BULK_PRODUCTS_MENU.slug ? (
           <BulkProductsCategoryExplorer locale={locale} />
+        ) : category.slug === DIRTY_SODA_MENU.slug ? (
+          <DirtySodaCategoryExplorer locale={locale} />
         ) : isBowlsCategory(category.slug) ? (
           <BowlsMenuCategorySection
             categorySlug={category.slug}
@@ -144,6 +149,8 @@ export function MenuCategoryPanel({
               <ProteinShakesCategoryExplorer locale={locale} />
             ) : isBulkProducts ? (
               <BulkProductsCategoryExplorer locale={locale} />
+            ) : cat.slug === DIRTY_SODA_MENU.slug ? (
+              <DirtySodaCategoryExplorer locale={locale} />
             ) : isBowlsCategory(cat.slug) ? (
               <BowlsMenuCategorySection
                 categorySlug={cat.slug}

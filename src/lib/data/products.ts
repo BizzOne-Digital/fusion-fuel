@@ -4,6 +4,7 @@ import ProductCategory from '@/models/ProductCategory';
 import Flavor from '@/models/Flavor';
 import AddIn from '@/models/AddIn';
 import { serializeForClient } from '@/lib/utils';
+import { DIRTY_SODA_MENU } from '@/lib/dirty-soda-menu';
 import type { IProduct } from '@/models/Product';
 import type { IProductCategory } from '@/models/ProductCategory';
 import type { IFlavor } from '@/models/Flavor';
@@ -53,12 +54,33 @@ export async function getProductBySlug(slug: string): Promise<IProduct | null> {
 export async function getPublishedCategories(): Promise<IProductCategory[]> {
   try {
     await connectDB();
-    return serializeForClient(
+    const categories = serializeForClient(
       await ProductCategory.find({ status: 'published' }).sort({ order: 1 }).lean<IProductCategory[]>()
     );
+    return withStaticCategories(categories);
   } catch {
     return [];
   }
+}
+
+/**
+ * Dirty Soda kits are static content, so the category shows even before a database
+ * row exists (a row created later, e.g. by seed, takes precedence).
+ */
+function withStaticCategories(categories: IProductCategory[]): IProductCategory[] {
+  if (categories.some((cat) => cat.slug === DIRTY_SODA_MENU.slug)) return categories;
+
+  const dirtySoda = {
+    _id: `static-${DIRTY_SODA_MENU.slug}`,
+    slug: DIRTY_SODA_MENU.slug,
+    name: { en: DIRTY_SODA_MENU.headline, es: 'Kits de Dirty Soda para Llevar' },
+    description: { en: '', es: '' },
+    image: { url: DIRTY_SODA_MENU.image.url, alt: DIRTY_SODA_MENU.image.alt },
+    order: DIRTY_SODA_MENU.order,
+    status: 'published',
+  } as unknown as IProductCategory;
+
+  return [...categories, dirtySoda].sort((a, b) => a.order - b.order);
 }
 
 export async function getPublishedFlavors(limit = 250): Promise<IFlavor[]> {

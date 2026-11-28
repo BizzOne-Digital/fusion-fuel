@@ -14,7 +14,7 @@ export function normalizeProteinCoffeeSizes(
     return defaults.map((entry) => ({ ...entry }));
   }
 
-  return stored.map((entry, index) => {
+  const normalized = stored.map((entry, index) => {
     const def = defaults.find((d) => d.slug === (entry as LoadedTeaSizeConfig)?.slug) ?? defaults[index];
     const row = entry as Partial<LoadedTeaSizeConfig>;
     const slug = row.slug?.trim() || def?.slug || `size-${index}`;
@@ -26,6 +26,13 @@ export function normalizeProteinCoffeeSizes(
 
     return { slug, name, price, hidden: row.hidden };
   });
+
+  // Catalogs saved before hot coffee existed lack its size; add the built-in hot size
+  // so it appears without an admin re-save (admins can still hide or reprice it).
+  const hotDefaults = defaults.filter(
+    (d) => d.slug.endsWith('-hot') && !normalized.some((n) => n.slug === d.slug)
+  );
+  return [...normalized, ...hotDefaults.map((d) => ({ ...d }))];
 }
 
 function normalizeFlavorSizePrices(
@@ -53,7 +60,7 @@ export function normalizeProteinCoffeeFlavors(
     return defaults.map((entry) => ({ ...entry }));
   }
 
-  return stored.map((entry, index) => {
+  const normalized = stored.map((entry, index) => {
     const def = defaults.find((d) => d.slug === (entry as ProteinCoffeeFlavorConfig)?.slug) ?? defaults[index];
     const row = entry as Partial<ProteinCoffeeFlavorConfig>;
     const slug = row.slug?.trim() || def?.slug || `flavor-${index}`;
@@ -63,6 +70,13 @@ export function normalizeProteinCoffeeFlavors(
 
     return { slug, name, image, hidden: row.hidden, sizePrices };
   });
+
+  // Catalogs saved before specialty flavors existed lack them; add the built-in
+  // specialty flavors (admins can still hide or reprice them).
+  const specialtyDefaults = defaults.filter(
+    (d) => d.sizePrices && !normalized.some((n) => n.slug === d.slug)
+  );
+  return [...normalized, ...specialtyDefaults.map((d) => ({ ...d }))];
 }
 
 export function normalizeProteinCoffeeAddOns(
