@@ -90,7 +90,7 @@ export function MenuCategoryPanel({
         ) : category.slug === BULK_PRODUCTS_MENU.slug ? (
           <BulkProductsCategoryExplorer locale={locale} />
         ) : category.slug === DIRTY_SODA_MENU.slug ? (
-          <DirtySodaCategoryExplorer locale={locale} />
+          <DirtySodaCategoryExplorer locale={locale} products={categoryProducts} />
         ) : isBowlsCategory(category.slug) ? (
           <BowlsMenuCategorySection
             categorySlug={category.slug}
@@ -150,7 +150,7 @@ export function MenuCategoryPanel({
             ) : isBulkProducts ? (
               <BulkProductsCategoryExplorer locale={locale} />
             ) : cat.slug === DIRTY_SODA_MENU.slug ? (
-              <DirtySodaCategoryExplorer locale={locale} />
+              <DirtySodaCategoryExplorer locale={locale} products={categoryProducts} />
             ) : isBowlsCategory(cat.slug) ? (
               <BowlsMenuCategorySection
                 categorySlug={cat.slug}

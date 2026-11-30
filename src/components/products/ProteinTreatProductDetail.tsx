@@ -70,9 +70,12 @@ export function ProteinTreatProductDetail({ product, locale, catalog }: ProteinT
   const menuItem = proteinTreatMenuItem(product.slug);
   const isTruffles = menuItem?.kind === 'protein-truffles';
   const isMiniDonuts = menuItem?.kind === 'protein-mini-donuts';
+  const truffleFlavors = PROTEIN_TREATS_MENU.proteinTruffles.flavors;
   const selectedFlavor = isMiniDonuts
     ? donutFlavors.find((flavor) => flavor.slug === flavorSlug)
-    : undefined;
+    : isTruffles
+      ? truffleFlavors.find((flavor) => flavor.slug === flavorSlug)
+      : undefined;
   const name = getLocalized(product.name, locale);
   const image = menuItem ? proteinTreatItemImage(menuItem) : null;
   const packLabel = menuItem && !isTruffles ? proteinTreatPackLabel(menuItem) : '';
@@ -98,16 +101,16 @@ export function ProteinTreatProductDetail({ product, locale, catalog }: ProteinT
     Boolean(menuItem) &&
     Boolean(productId) &&
     hasPrice(unitPrice) &&
-    (!isMiniDonuts || Boolean(selectedFlavor));
+    ((!isMiniDonuts && !isTruffles) || Boolean(selectedFlavor));
 
   const handleAdd = async () => {
-    if (!canAdd || (isMiniDonuts && !selectedFlavor)) return;
+    if (!canAdd || ((isMiniDonuts || isTruffles) && !selectedFlavor)) return;
     setLoading(true);
     await addItem({
       productId,
       quantity: 1,
       ...(variantSku ? { variantSku } : {}),
-      ...(isMiniDonuts && selectedFlavor
+      ...((isMiniDonuts || isTruffles) && selectedFlavor
         ? { notes: proteinMiniDonutFlavorNote(selectedFlavor.name) }
         : {}),
     });
@@ -172,6 +175,26 @@ export function ProteinTreatProductDetail({ product, locale, catalog }: ProteinT
                     </p>
                   </button>
                 ))}
+              </div>
+            </div>
+          ) : null}
+
+          {isTruffles ? (
+            <div>
+              <h3 className="font-display text-2xl">{locale === 'es' ? 'Sabor' : 'Flavor'}</h3>
+              <div className="mt-4">
+                <Select
+                  name="protein-truffle-flavor"
+                  value={flavorSlug}
+                  onChange={(event) => setFlavorSlug(event.target.value)}
+                  options={[
+                    {
+                      value: '',
+                      label: locale === 'es' ? 'Selecciona un sabor' : 'Select a flavor',
+                    },
+                    ...truffleFlavors.map((flavor) => ({ value: flavor.slug, label: flavor.name })),
+                  ]}
+                />
               </div>
             </div>
           ) : null}

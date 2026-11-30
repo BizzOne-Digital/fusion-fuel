@@ -111,7 +111,7 @@ export const HOME_HERO = {
   description:
     'Loaded Teas, protein-forward favorites, açaí bowls and more—crafted to complement your active lifestyle.',
   ctaOrder: 'Order Now',
-  ctaPrimary: 'Shop Mega Tea Kits',
+  ctaPrimary: 'Shop Take-Home Kits',
   ctaSecondary: 'Explore the Menu',
   ctaTertiary: 'Book Catering',
   features: [

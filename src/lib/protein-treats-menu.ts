@@ -17,6 +17,12 @@ export const PROTEIN_TREATS_MENU = {
     packs: [
       { slug: '3pk', count: 3, name: '3 truffles', label: '3 truffles per order', price: 4.99, variantSuffix: '3PK' },
     ] as const,
+    flavors: [
+      { slug: 'regular', name: 'Regular' },
+      { slug: 'chocolate-chip', name: 'Chocolate Chip' },
+      { slug: 'mms', name: "M&M's" },
+      { slug: 'oreo', name: 'Oreo' },
+    ] as const,
   },
   proteinMiniDonuts: {
     slug: 'protein-mini-donuts',

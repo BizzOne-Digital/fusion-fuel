@@ -7,7 +7,7 @@ export const DEFAULT_FOOTER_COLUMNS: FooterSettings['columns'] = [
     title: { en: 'Shop', es: 'Tienda' },
     links: [
       { label: { en: 'Menu', es: 'Menú' }, href: '/menu' },
-      { label: { en: 'Mega Tea Kits', es: 'Kits Mega Tea' }, href: '/menu?category=mega-tea-kits' },
+      { label: { en: 'Take-Home Kits', es: 'Kits para Llevar' }, href: '/menu?category=mega-tea-kits' },
       { label: { en: 'Monthly Tea Club', es: 'Club Mensual de Té' }, href: '/menu?category=monthly-tea-club' },
       { label: { en: 'Pricing', es: 'Precios' }, href: '/pricing' },
     ],

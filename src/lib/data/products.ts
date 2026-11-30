@@ -5,6 +5,7 @@ import Flavor from '@/models/Flavor';
 import AddIn from '@/models/AddIn';
 import { serializeForClient } from '@/lib/utils';
 import { DIRTY_SODA_MENU } from '@/lib/dirty-soda-menu';
+import { TAKE_HOME_KITS } from '@/lib/take-home-kits-menu';
 import type { IProduct } from '@/models/Product';
 import type { IProductCategory } from '@/models/ProductCategory';
 import type { IFlavor } from '@/models/Flavor';
@@ -67,7 +68,16 @@ export async function getPublishedCategories(): Promise<IProductCategory[]> {
  * Dirty Soda kits are static content, so the category shows even before a database
  * row exists (a row created later, e.g. by seed, takes precedence).
  */
-function withStaticCategories(categories: IProductCategory[]): IProductCategory[] {
+function withStaticCategories(stored: IProductCategory[]): IProductCategory[] {
+  // The kits category is shown to customers as "Take-Home Kits".
+  const categories = stored.map((cat) =>
+    cat.slug === TAKE_HOME_KITS.categorySlug
+      ? ({
+          ...cat,
+          name: { en: TAKE_HOME_KITS.headline, es: TAKE_HOME_KITS.headlineEs },
+        } as IProductCategory)
+      : cat
+  );
   if (categories.some((cat) => cat.slug === DIRTY_SODA_MENU.slug)) return categories;
 
   const dirtySoda = {

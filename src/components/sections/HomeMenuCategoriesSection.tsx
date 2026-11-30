@@ -22,7 +22,7 @@ export function HomeMenuCategoriesSection({ categories, locale }: HomeMenuCatego
         <p className="mx-auto mt-3 max-w-2xl text-center text-grey">
           {locale === 'es'
             ? 'Loaded Teas, kits Mega Tea, bowls de açaí, café con proteína y más.'
-            : 'Loaded Teas, Mega Tea Kits, Açaí Bowls, Protein Coffee, and more.'}
+            : 'Loaded Teas, Take-Home Kits, Açaí Bowls, Protein Coffee, and more.'}
         </p>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

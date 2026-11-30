@@ -2,9 +2,19 @@ import Image from 'next/image';
 import { CONTACT } from '@/lib/brand-content';
 import { DIRTY_SODA_MENU } from '@/lib/dirty-soda-menu';
 import { OrderNowLink } from '@/components/ui/OrderNowLink';
+import { Link } from '@/i18n/navigation';
+import { Button } from '@/components/ui/Button';
+import type { IProduct } from '@/models/Product';
 import type { Locale } from '@/types';
 
-export function DirtySodaCategoryExplorer({ locale }: { locale: Locale }) {
+export function DirtySodaCategoryExplorer({
+  locale,
+  products = [],
+}: {
+  locale: Locale;
+  products?: IProduct[];
+}) {
+  const orderable = products.find((entry) => entry.slug === 'dirty-soda-kit');
   const isEs = locale === 'es';
   const menu = DIRTY_SODA_MENU;
   const own = menu.createYourOwn;
@@ -12,6 +22,12 @@ export function DirtySodaCategoryExplorer({ locale }: { locale: Locale }) {
   return (
     <div className="mt-6 space-y-8">
       <p className="max-w-3xl text-grey">{menu.intro}</p>
+
+      {orderable && (
+        <Link href={`/products/${orderable.slug}`} className="inline-block">
+          <Button size="lg">{isEs ? 'Ordena tu kit en línea' : 'Order your kit online'}</Button>
+        </Link>
+      )}
 
       <div className="relative mx-auto aspect-[2/3] w-full max-w-md overflow-hidden rounded-2xl border border-grey/15 bg-cream">
         <Image

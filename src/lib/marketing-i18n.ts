@@ -34,7 +34,7 @@ export function getHomeHero(locale: Locale) {
     description:
       'Loaded teas, favoritos con proteína, bowls de açaí y más — elaborados para complementar tu estilo de vida activo.',
     ctaOrder: 'Ordenar ahora',
-    ctaPrimary: 'Comprar Mega Tea Kits',
+    ctaPrimary: 'Comprar Kits para Llevar',
     ctaSecondary: 'Explorar el menú',
     ctaTertiary: 'Reservar catering',
     features: [
@@ -133,23 +133,23 @@ export function getVenmoInstructions(locale: Locale): string {
 export function getMegaTeaKitsMarketing(locale: Locale) {
   if (locale !== 'es') {
     return {
-      headline: 'Mega Tea Kits',
+      headline: 'Take-Home Kits',
       description: 'Make loaded teas at home with premium boosters and the flavor enhancer of your choice.',
       convenienceNote:
         'Mega Tea Kits come individually packaged - everything you need to make loaded tea at home.',
       kitProductsLabel: 'Each kit includes 5 products',
-      shopCta: 'Shop Mega Tea Kits',
+      shopCta: 'Shop Take-Home Kits',
       eyebrow: 'Made to Go',
     };
   }
   return {
-    headline: 'Mega Tea Kits',
+    headline: 'Take-Home Kits',
     description:
       'Prepara loaded teas en casa con boosters premium y el potenciador de sabor que elijas.',
     convenienceNote:
       'Los Mega Tea Kits vienen empaquetados individualmente — todo lo que necesitas para hacer loaded tea en casa.',
     kitProductsLabel: 'Cada kit incluye 5 productos',
-    shopCta: 'Ver Mega Tea Kits',
+    shopCta: 'Ver Kits para Llevar',
     eyebrow: 'Hecho para llevar',
   };
 }
@@ -316,6 +316,6 @@ export function getBookingWizardCopy(locale: Locale) {
     submissionFailed: isEs ? 'Error al enviar' : 'Submission failed',
     productInterestLabels: isEs
       ? { 'mega-tea-kits': 'Kits Mega Tea', catering: 'Catering' }
-      : { 'mega-tea-kits': 'Mega Tea Kits', catering: 'Catering' },
+      : { 'mega-tea-kits': 'Kits para Llevar', catering: 'Catering' },
   };
 }

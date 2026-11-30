@@ -13,6 +13,10 @@ import { ProductPlaceholderVisual } from '@/components/products/ProductPlacehold
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { KitBuilder } from '@/components/products/KitBuilder';
 import { MegaTeaKitProductDetail } from '@/components/products/MegaTeaKitProductDetail';
+import { ConfiguredProductDetail } from '@/components/products/ConfiguredProductDetail';
+import { TakeHomeKitBuilder } from '@/components/products/TakeHomeKitBuilder';
+import { isConfiguredProduct } from '@/lib/configured-menu';
+import { isTakeHomeKitBuilder } from '@/lib/take-home-kits-menu';
 import { LoadedTeaProductDetail } from '@/components/products/LoadedTeaProductDetail';
 import { ProteinShakeProductDetail } from '@/components/products/ProteinShakeProductDetail';
 import { AcaiBowlProductDetail } from '@/components/products/AcaiBowlProductDetail';
@@ -149,7 +153,11 @@ export default async function ProductDetailPage({
       <ProductJsonLd product={product} locale={typedLocale} />
       <div className="mx-auto max-w-7xl px-4 py-12 lg:px-6">
         <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Menu', href: '/menu' }, { label: name }]} />
-        {isMegaTeaKit ? (
+        {isTakeHomeKitBuilder(slug) ? (
+          <TakeHomeKitBuilder product={product} addIns={productAddIns} locale={typedLocale} />
+        ) : isConfiguredProduct(slug) ? (
+          <ConfiguredProductDetail product={product} locale={typedLocale} />
+        ) : isMegaTeaKit ? (
           <MegaTeaKitProductDetail product={product} flavors={flavors} addIns={productAddIns} locale={typedLocale} />
         ) : isLoadedTea ? (
           <LoadedTeaProductDetail

@@ -28,8 +28,8 @@ export const BRAND_POSTERS = [
   {
     url: '/images/menu-highlights/mega-tea-kits.jpg',
     alt: 'Mega Tea Kit with colorful flavor pouches and an iced loaded tea',
-    title: 'Mega Tea Kits',
-    titleEs: 'Mega Tea Kits',
+    title: 'Take-Home Kits',
+    titleEs: 'Kits para Llevar',
     href: '/menu?category=mega-tea-kits',
   },
   {

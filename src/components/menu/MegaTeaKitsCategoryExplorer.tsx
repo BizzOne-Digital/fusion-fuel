@@ -12,6 +12,7 @@ import {
   megaTeaKitPricingSummary,
   megaTeaKitProductSlug,
 } from '@/lib/mega-tea-kits-menu';
+import { TAKE_HOME_KITS } from '@/lib/take-home-kits-menu';
 import type { IProduct } from '@/models/Product';
 import type { Locale } from '@/types';
 
@@ -33,12 +34,22 @@ export function MegaTeaKitsCategoryExplorer({
     ? products.find((entry) => entry.slug === megaTeaKitProductSlug(collection.collectionSlug))
     : undefined;
   const collectionImage = MEGA_TEA_KITS_MENU.heroImage;
+  const hasTakeHomeBuilder = products.some((entry) => entry.slug === TAKE_HOME_KITS.builderSlug);
+  const builderHref = `/products/${hasTakeHomeBuilder ? TAKE_HOME_KITS.builderSlug : MEGA_TEA_KIT_PRODUCT_SLUG}`;
+  const builderName = hasTakeHomeBuilder
+    ? locale === 'es'
+      ? TAKE_HOME_KITS.createNameEs
+      : TAKE_HOME_KITS.createName
+    : MAKE_YOUR_OWN_MEGA_TEA_KIT.name;
+  const builderDescription = hasTakeHomeBuilder
+    ? TAKE_HOME_KITS.description
+    : MAKE_YOUR_OWN_MEGA_TEA_KIT.description;
 
   if (!activeCollection || !collection) {
     return (
       <div className="space-y-4">
         <Link
-          href={`/products/${MEGA_TEA_KIT_PRODUCT_SLUG}`}
+          href={builderHref}
           className="group block overflow-hidden rounded-2xl border border-lime/40 bg-lime/10 transition hover:border-pink/30 hover:shadow-lg"
         >
           <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 lg:gap-8">
@@ -53,8 +64,8 @@ export function MegaTeaKitsCategoryExplorer({
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className="font-display text-xl text-carbon lg:text-2xl">{MAKE_YOUR_OWN_MEGA_TEA_KIT.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-grey">{MAKE_YOUR_OWN_MEGA_TEA_KIT.description}</p>
+              <h3 className="font-display text-xl text-carbon lg:text-2xl">{builderName}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-grey">{builderDescription}</p>
               <p className="mt-3 text-sm font-semibold text-carbon group-hover:text-pink">
                 {locale === 'es' ? 'Arma tu kit →' : 'Build your kit →'}
               </p>
