@@ -10,7 +10,9 @@ import ProductInlineFlavorsEditor, {
 import ProductInlineAddOnsEditor, {
   type InlineAddOnForm,
 } from '@/components/admin/ProductInlineAddOnsEditor';
+import ProductOptionsEditor from '@/components/admin/ProductOptionsEditor';
 import { adminFetch } from '@/lib/admin/client';
+import type { ProductOptionGroup } from '@/types';
 import { localizedPlainText, normalizeLocalized, normalizeLocalizedPlain } from '@/lib/admin/localized';
 import { toast } from 'sonner';
 
@@ -72,6 +74,7 @@ export default function ProductForm({ productId, categories, defaultCategoryId, 
   const [inlineFlavors, setInlineFlavors] = useState<InlineFlavorForm[]>([]);
   const [enableAddOns, setEnableAddOns] = useState(false);
   const [inlineAddOns, setInlineAddOns] = useState<InlineAddOnForm[]>([]);
+  const [optionGroups, setOptionGroups] = useState<ProductOptionGroup[]>([]);
 
   useEffect(() => {
     if (!productId) return;
@@ -108,6 +111,7 @@ export default function ProductForm({ productId, categories, defaultCategoryId, 
       const productImages = item.images as Array<{ url: string; alt: string }>;
       setPrimaryImageUrl(productImages?.[0]?.url ?? null);
       setKitSizes((item.kitSizes as KitSizeForm[]) ?? []);
+      setOptionGroups((item.optionGroups as ProductOptionGroup[]) ?? []);
       setVariants(
         ((item.variants as Array<{ sku: string; name: Localized; price: number }>) ?? []).map(
           (variant) => ({
@@ -129,6 +133,7 @@ export default function ProductForm({ productId, categories, defaultCategoryId, 
 
       const addOnRows = (data?.addIns ?? []).map((addOn) => ({
         id: String(addOn.id ?? addOn._id),
+        slug: typeof addOn.slug === 'string' ? addOn.slug : undefined,
         name: addOn.name as Localized,
         description: localizedPlainText((addOn.description as Localized) ?? { en: '', es: '' }),
         priceDollars: centsToDollars(Number(addOn.price ?? 0)),
@@ -142,10 +147,6 @@ export default function ProductForm({ productId, categories, defaultCategoryId, 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!primaryImageUrl) {
-      toast.error('Product image is required');
-      return;
-    }
     if (!categoryId) {
       toast.error('Category is required');
       return;
@@ -174,7 +175,23 @@ export default function ProductForm({ productId, categories, defaultCategoryId, 
       shortDescription: normalizedShort,
       fullDescription: normalizedFull,
       categoryId,
-      images: [{ url: primaryImageUrl, alt: normalizedName.en }],
+      images: primaryImageUrl ? [{ url: primaryImageUrl, alt: normalizedName.en }] : [],
+      optionGroups: optionGroups
+        .filter((group) => group.label.trim())
+        .map((group) => ({
+          ...group,
+          label: group.label.trim(),
+          choices: group.text
+            ? []
+            : group.choices
+                .filter((choice) => choice.label.trim())
+                .map((choice) => ({
+                  label: choice.label.trim(),
+                  ...(choice.description?.trim() ? { description: choice.description.trim() } : {}),
+                  ...(choice.variantSku ? { variantSku: choice.variantSku } : {}),
+                  ...(choice.addInSlug ? { addInSlug: choice.addInSlug } : {}),
+                })),
+        })),
       price: dollarsToCents(priceDollars),
       compareAtPrice: compareAtDollars ? dollarsToCents(compareAtDollars) : undefined,
       trackInventory,
@@ -253,7 +270,7 @@ export default function ProductForm({ productId, categories, defaultCategoryId, 
         <FormField label={`Short Description (${locale.toUpperCase()})`} required>
           <textarea className={textareaClassName()} value={shortDescription[locale]} onChange={(e) => setShortDescription({ ...shortDescription, [locale]: e.target.value })} />
         </FormField>
-        <FormField label={`Full Description (${locale.toUpperCase()})`} required>
+        <FormField label={`Full Description (${locale.toUpperCase()}) — optional note shown under the options`}>
           <textarea className={`${textareaClassName()} min-h-[160px]`} value={fullDescription[locale]} onChange={(e) => setFullDescription({ ...fullDescription, [locale]: e.target.value })} />
         </FormField>
         <FormField label="Category" required>
@@ -452,8 +469,25 @@ export default function ProductForm({ productId, categories, defaultCategoryId, 
         onChange={setInlineAddOns}
       />
 
+      <ProductOptionsEditor
+        groups={optionGroups}
+        onChange={setOptionGroups}
+        variants={variants
+          .filter((variant) => variant.sku.trim())
+          .map((variant) => ({
+            sku: variant.sku,
+            label: `${variant.name.en || variant.sku} — ${variant.priceDollars}`,
+          }))}
+        addOns={inlineAddOns
+          .filter((addOn) => addOn.slug)
+          .map((addOn) => ({
+            slug: addOn.slug as string,
+            label: `${addOn.name.en} — +${addOn.priceDollars}`,
+          }))}
+      />
+
       <div className="rounded-xl border border-zinc-200 bg-white p-6 space-y-4">
-        <h2 className="font-semibold">Product image</h2>
+        <h2 className="font-semibold">Product image (optional)</h2>
         <LocalImageField
           label="Main product photo"
           folder="products"

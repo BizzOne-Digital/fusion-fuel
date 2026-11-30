@@ -1,14 +1,16 @@
 /**
  * One-time, ADD-ONLY script: creates the newer menu items (hot favorites, hydration drinks,
- * dirty soda kits, Take-Home Kit builder) if they do not exist yet.
+ * dirty soda kits, Take-Home Kit builder) if they do not exist yet, and fills in blank fields
+ * on the ones this script created earlier. After this, everything is edited in Admin.
  *
  * - Never deletes anything.
- * - Never overwrites an existing category, add-in or product (matched by slug): uses $setOnInsert.
+ * - Never overwrites a value that already has content (existing records are matched by slug;
+ *   only EMPTY option lists / notes / add-in links on the items listed here are filled in).
  * - Safe to run more than once.
  *
  * Usage:
- *   npx tsx scripts/add-new-menu-items.ts --dry-run   (show what would be created)
- *   npx tsx scripts/add-new-menu-items.ts             (create the missing items)
+ *   npx tsx scripts/add-new-menu-items.ts --dry-run   (show what would change)
+ *   npx tsx scripts/add-new-menu-items.ts             (apply)
  *
  * Needs MONGODB_URI (from .env.local or the environment).
  */
@@ -20,15 +22,15 @@ import AddIn from '../src/models/AddIn';
 import Product from '../src/models/Product';
 import ProductCategory from '../src/models/ProductCategory';
 import {
+  CONFIGURED_ADDINS,
   CONFIGURED_CATEGORIES,
   CONFIGURED_PRODUCTS,
   configuredVariantSku,
 } from '../src/lib/configured-menu';
-import { TAKE_HOME_KITS, KIT_TYPES, takeHomeKitVariantSku } from '../src/lib/take-home-kits-menu';
 import { MEGA_TEA_KITS_MENU } from '../src/lib/mega-tea-kits-menu';
+import { TAKE_HOME_KITS } from '../src/lib/take-home-kits-menu';
 
 const DRY_RUN = process.argv.includes('--dry-run');
-
 const BRAND_NAME = 'Fusion Fuel & Boost Co.';
 
 function loc(en: string, es?: string) {
@@ -44,6 +46,7 @@ const NO_STOCK_TRACKING = {
 
 let created = 0;
 let skipped = 0;
+let filled = 0;
 
 async function ensure(
   model: typeof ProductCategory | typeof AddIn | typeof Product,
@@ -68,7 +71,10 @@ async function ensure(
   console.log(`  added    ${label}: ${slug}`);
 }
 
-async function idOf(model: typeof ProductCategory | typeof AddIn, slug: string): Promise<Types.ObjectId | undefined> {
+async function idOf(
+  model: typeof ProductCategory | typeof AddIn,
+  slug: string
+): Promise<Types.ObjectId | undefined> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const found = await (model as any).findOne({ slug }).select('_id').lean();
   return found?._id as Types.ObjectId | undefined;
@@ -92,44 +98,73 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log('\nAdd-ins (Take-Home Kit extras)');
-  for (const extra of [TAKE_HOME_KITS.extraFlavor, TAKE_HOME_KITS.hydrationUpgrade]) {
-    await ensure(AddIn, 'add-in', extra.slug, {
-      name: loc(extra.name),
+  console.log('\nAdd-ins (prices are stored in cents, like all other add-ins)');
+  for (const addIn of CONFIGURED_ADDINS) {
+    await ensure(AddIn, 'add-in', addIn.slug, {
+      name: loc(addIn.name),
       description: loc(''),
-      price: extra.price,
-      category: 'take-home-kits',
+      price: Math.round(addIn.price * 100),
+      category: addIn.category,
       status: 'published',
       order: 0,
     });
+    // Repair: an earlier run stored these in dollars (1 or 3 = a few cents). Only fixes that exact case.
+    const expectedCents = Math.round(addIn.price * 100);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const wrong = await (AddIn as any).findOne({ slug: addIn.slug, price: addIn.price });
+    if (wrong && expectedCents !== addIn.price) {
+      filled += 1;
+      if (DRY_RUN) console.log(`  would fix price of ${addIn.slug}: ${addIn.price} -> ${expectedCents} cents`);
+      else {
+        await AddIn.updateOne({ slug: addIn.slug, price: addIn.price }, { $set: { price: expectedCents } });
+        console.log(`  fixed    price of ${addIn.slug}: ${addIn.price} -> ${expectedCents} cents`);
+      }
+    }
   }
 
   console.log('\nProducts');
   for (const item of CONFIGURED_PRODUCTS) {
+    const isKitBuilder = item.slug === TAKE_HOME_KITS.builderSlug;
     const categoryId = await idOf(ProductCategory, item.categorySlug);
     if (!categoryId && !DRY_RUN) {
       console.warn(`  skipped  ${item.slug}: category ${item.categorySlug} is missing`);
       continue;
     }
-    const base = Math.round(item.sizes[0].price * 100);
+
+    const addInOptions: { addInId: Types.ObjectId; maxQuantity: number; included: boolean }[] = [];
+    for (const slug of item.addInSlugs ?? []) {
+      const id = await idOf(AddIn, slug);
+      if (id) addInOptions.push({ addInId: id, maxQuantity: 1, included: false });
+    }
+
     await ensure(Product, 'product', item.slug, {
       sku: item.sku,
-      name: loc(item.name),
+      name: loc(item.name, item.nameEs),
       shortDescription: loc(item.shortDescription),
-      description: loc(''),
+      description: loc(item.description),
       productType: 'single',
       categoryId,
-      images: [],
-      basePrice: base,
+      images: isKitBuilder
+        ? [
+            {
+              url: MEGA_TEA_KITS_MENU.heroImage.url,
+              alt: MEGA_TEA_KITS_MENU.heroImage.alt,
+              width: 1200,
+              height: 800,
+            },
+          ]
+        : [],
+      basePrice: Math.round(Math.min(...item.sizes.map((size) => size.price)) * 100),
       variants: item.sizes.map((size) => ({
-        sku: configuredVariantSku(item, size.slug),
+        sku: configuredVariantSku(item, size),
         name: loc(size.name),
         price: Math.round(size.price * 100),
         inventory: 0,
       })),
       flavorIds: [],
       kitSizes: [],
-      addInOptions: [],
+      addInOptions,
+      optionGroups: item.optionGroups,
       inventory: NO_STOCK_TRACKING,
       allergens: [],
       dietaryTags: [],
@@ -138,59 +173,31 @@ async function main(): Promise<void> {
       featured: false,
       order: 0,
     });
-  }
 
-  // Take-Home Kit builder (lives in the existing Mega Tea Kits category).
-  const kitCategoryId = await idOf(ProductCategory, TAKE_HOME_KITS.categorySlug);
-  if (!kitCategoryId && !DRY_RUN) {
-    console.warn(`  skipped  ${TAKE_HOME_KITS.builderSlug}: category ${TAKE_HOME_KITS.categorySlug} is missing`);
-  } else {
-    const extraIds = [TAKE_HOME_KITS.extraFlavor.slug, TAKE_HOME_KITS.hydrationUpgrade.slug];
-    const addInOptions: { addInId: Types.ObjectId; maxQuantity: number; included: boolean }[] = [];
-    for (const slug of extraIds) {
-      const id = await idOf(AddIn, slug);
-      if (id) addInOptions.push({ addInId: id, maxQuantity: 1, included: false });
+    // Fill blanks on products an earlier run created (never replaces anything that has content).
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const current = await (Product as any).findOne({ slug: item.slug }).lean();
+    if (!current) continue;
+    const set: Record<string, unknown> = {};
+    if (!current.optionGroups?.length && item.optionGroups.length) set.optionGroups = item.optionGroups;
+    if (!current.addInOptions?.length && addInOptions.length) set.addInOptions = addInOptions;
+    const noteEmpty = !current.description?.en?.trim();
+    if (noteEmpty && item.description) set.description = loc(item.description);
+    if (Object.keys(set).length > 0) {
+      filled += 1;
+      if (DRY_RUN) console.log(`  would fill ${item.slug}: ${Object.keys(set).join(', ')}`);
+      else {
+        await Product.updateOne({ slug: item.slug }, { $set: set });
+        console.log(`  filled   ${item.slug}: ${Object.keys(set).join(', ')}`);
+      }
     }
-    const pricedKits = KIT_TYPES.filter((kit) => kit.price != null);
-    await ensure(Product, 'product', TAKE_HOME_KITS.builderSlug, {
-      sku: TAKE_HOME_KITS.builderSku,
-      name: loc(TAKE_HOME_KITS.createName, TAKE_HOME_KITS.createNameEs),
-      shortDescription: loc(TAKE_HOME_KITS.description),
-      description: loc(''),
-      productType: 'single',
-      categoryId: kitCategoryId,
-      images: [
-        {
-          url: MEGA_TEA_KITS_MENU.heroImage.url,
-          alt: MEGA_TEA_KITS_MENU.heroImage.alt,
-          width: 1200,
-          height: 800,
-        },
-      ],
-      basePrice: Math.round((pricedKits[pricedKits.length - 1]?.price ?? 6.99) * 100),
-      variants: pricedKits.map((kit) => ({
-        sku: takeHomeKitVariantSku(kit),
-        name: loc(kit.name),
-        price: Math.round((kit.price ?? 0) * 100),
-        inventory: 0,
-      })),
-      flavorIds: [],
-      kitSizes: [],
-      addInOptions,
-      inventory: NO_STOCK_TRACKING,
-      allergens: [],
-      dietaryTags: [],
-      seo: {
-        title: `${TAKE_HOME_KITS.createName} | ${BRAND_NAME}`,
-        description: TAKE_HOME_KITS.description,
-      },
-      status: 'published',
-      featured: false,
-      order: 0,
-    });
   }
 
-  console.log(`\nDone. ${DRY_RUN ? 'Would add' : 'Added'}: ${created}. Already existed: ${skipped}.`);
+  console.log(
+    `\nDone. ${DRY_RUN ? 'Would add' : 'Added'}: ${created}. Already existed: ${skipped}. ${
+      DRY_RUN ? 'Would fill/fix' : 'Filled/fixed'
+    }: ${filled}.`
+  );
 }
 
 main()

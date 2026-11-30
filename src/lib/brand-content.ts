@@ -21,8 +21,9 @@ export const CONTACT = {
   cashAppHandle: '$fusionfuelboostco',
 } as const;
 
-/** Other ways to pay at checkout besides the primary Venmo QR. */
-export const OTHER_PAYMENT_OPTIONS = [
+/** Starting payment options at checkout; the client edits these in Admin → Settings. */
+export const DEFAULT_PAYMENT_OPTIONS = [
+  { key: 'venmo', label: 'Venmo', qrImage: CONTACT.venmoQrImage, handle: CONTACT.venmoHandle },
   { key: 'zelle', label: 'Zelle', qrImage: CONTACT.zelleQrImage, handle: CONTACT.zelleHandle },
   { key: 'cashapp', label: 'Cash App', qrImage: CONTACT.cashAppQrImage, handle: CONTACT.cashAppHandle },
 ] as const;

@@ -151,6 +151,32 @@ export interface KitSize {
   compareAtPrice?: number;
 }
 
+/** One pickable choice inside a customer option group (set by the admin). */
+export interface ProductOptionChoice {
+  label: string;
+  description?: string;
+  /** Selecting this choice sets the base price from this product variant SKU. */
+  variantSku?: string;
+  /** Selecting this choice adds this add-in (by slug) as an extra charge. */
+  addInSlug?: string;
+}
+
+/** A customer-facing question on a product page (flavor, kit type, size of syrup, etc.). */
+export interface ProductOptionGroup {
+  key: string;
+  label: string;
+  required: boolean;
+  /** Free-text answer instead of a pick list. */
+  text?: boolean;
+  placeholder?: string;
+  /** Only ask this while another group's answer is one of these values. */
+  showIfKey?: string;
+  showIfValues?: string[];
+  /** The choice made here decides the base price (via the choice's variantSku). */
+  selectsVariant?: boolean;
+  choices: ProductOptionChoice[];
+}
+
 export interface ProductAddInOption {
   addInId: Types.ObjectId;
   maxQuantity?: number;
@@ -351,8 +377,9 @@ export const LocalizedStringSchema = new Schema<LocalizedString>(
 
 export const LocalizedRichTextSchema = new Schema<LocalizedRichText>(
   {
-    en: { type: String, required: true },
-    es: { type: String, required: true },
+    // Empty is allowed so optional notes (e.g. a product with no long description) can be saved.
+    en: { type: String, default: '' },
+    es: { type: String, default: '' },
   },
   { _id: false }
 );

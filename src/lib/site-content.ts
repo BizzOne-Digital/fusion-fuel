@@ -9,6 +9,8 @@ import {
   ACAI_BOWL_EVENT,
   CATERING_TAGLINE,
   CONTACT,
+  DEFAULT_PAYMENT_OPTIONS,
+  ORDER_MENU_URL,
 } from '@/lib/brand-content';
 import { getAcaiBowlEvent, getCateringTagline } from '@/lib/marketing-i18n';
 import { BUSINESS_DEFAULTS } from '@/lib/constants';
@@ -183,6 +185,12 @@ export interface SiteContact {
   instagram: { url: string; label: string };
   facebook: { url: string; label: string };
   tiktok: { url: string; label: string };
+  /** Where the Order Now buttons go. */
+  orderMenuUrl: string;
+  /** QR image shown in the Instagram follow section. */
+  instagramQrImage: string;
+  /** Checkout payment options with QR images. */
+  paymentOptions: Array<{ key: string; label: string; handle: string; qrImage: string }>;
 }
 
 interface ContactSource {
@@ -191,6 +199,11 @@ interface ContactSource {
   address?: Partial<SiteContact['address']>;
   hours?: BusinessHoursEntry[];
   social?: Array<{ platform: string; url: string; label?: string }>;
+  payments?: {
+    orderMenuUrl?: string;
+    instagramQrImage?: string;
+    options?: Array<{ label: string; handle?: string; qrImage?: string }>;
+  };
 }
 
 export function toTelHref(phone: string): string {
@@ -227,6 +240,16 @@ export function resolveContact(settings?: ContactSource | null): SiteContact {
     instagram: social('instagram', { url: CONTACT.instagramUrl, label: CONTACT.instagramHandle }),
     facebook: social('facebook', { url: CONTACT.facebookUrl, label: CONTACT.facebookLabel }),
     tiktok: social('tiktok', { url: CONTACT.tiktokUrl, label: CONTACT.tiktokHandle }),
+    orderMenuUrl: settings?.payments?.orderMenuUrl?.trim() || ORDER_MENU_URL,
+    instagramQrImage: settings?.payments?.instagramQrImage?.trim() || CONTACT.instagramQrImage,
+    paymentOptions: settings?.payments?.options?.length
+      ? settings.payments.options.map((option, index) => ({
+          key: `option-${index}`,
+          label: option.label,
+          handle: option.handle?.trim() ?? '',
+          qrImage: option.qrImage?.trim() ?? '',
+        }))
+      : DEFAULT_PAYMENT_OPTIONS.map((option) => ({ ...option })),
   };
 }
 

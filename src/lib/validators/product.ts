@@ -30,17 +30,36 @@ const kitSizeSchema = z.object({
   compareAtPrice: z.number().int().min(0).optional(),
 });
 
+const optionChoiceSchema = z.object({
+  label: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(400).optional(),
+  variantSku: z.string().trim().max(64).optional(),
+  addInSlug: z.string().trim().max(120).optional(),
+});
+
+const optionGroupSchema = z.object({
+  key: z.string().trim().min(1).max(40),
+  label: z.string().trim().min(1).max(120),
+  required: z.boolean().default(false),
+  text: z.boolean().optional(),
+  placeholder: z.string().trim().max(160).optional(),
+  showIfKey: z.string().trim().max(40).optional(),
+  showIfValues: z.array(z.string().trim().max(120)).optional(),
+  selectsVariant: z.boolean().optional(),
+  choices: z.array(optionChoiceSchema).max(80).default([]),
+});
+
 export const productFormSchema = z.object({
   name: localizedStringSchema,
   slug: z.string().trim().regex(SLUG_REGEX, 'Invalid slug format'),
   sku: z.string().trim().min(1).max(64),
   shortDescription: localizedStringSchema,
   fullDescription: z.object({
-    en: z.string().min(1),
-    es: z.string().min(1),
+    en: z.string(),
+    es: z.string(),
   }),
   categoryId: z.string().trim().min(1),
-  images: z.array(imageSchema).min(1),
+  images: z.array(imageSchema).default([]),
   price: z.number().int().min(0).optional(),
   compareAtPrice: z.number().int().min(0).optional(),
   cost: z.number().int().min(0).optional(),
@@ -59,6 +78,7 @@ export const productFormSchema = z.object({
   productType: z.enum(['single', 'kit', 'bundle', 'subscription']).default('single'),
   variants: z.array(variantSchema).optional(),
   kitSizes: z.array(kitSizeSchema).optional(),
+  optionGroups: z.array(optionGroupSchema).max(30).optional(),
   flavorIds: z.array(z.string().trim().min(1)).optional(),
   addInOptions: z
     .array(

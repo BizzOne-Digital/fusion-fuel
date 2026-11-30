@@ -7,6 +7,7 @@ import {
   LocalizedStringSchema,
   NutritionSchema,
   ProductAddInOption,
+  ProductOptionGroup,
   ProductVariant,
   SeoSchema,
 } from '@/types';
@@ -27,6 +28,7 @@ export interface IProduct extends Document {
   flavorIds: Types.ObjectId[];
   kitSizes: KitSize[];
   addInOptions: ProductAddInOption[];
+  optionGroups: ProductOptionGroup[];
   inventory: {
     trackInventory: boolean;
     quantity: number;
@@ -92,6 +94,31 @@ const ProductAddInOptionSchema = new Schema<ProductAddInOption>(
   { _id: false }
 );
 
+const OptionChoiceSchema = new Schema(
+  {
+    label: { type: String, required: true, trim: true, maxlength: 120 },
+    description: { type: String, trim: true, maxlength: 400 },
+    variantSku: { type: String, trim: true, uppercase: true },
+    addInSlug: { type: String, trim: true, lowercase: true },
+  },
+  { _id: false }
+);
+
+const OptionGroupSchema = new Schema(
+  {
+    key: { type: String, required: true, trim: true, maxlength: 40 },
+    label: { type: String, required: true, trim: true, maxlength: 120 },
+    required: { type: Boolean, default: false },
+    text: { type: Boolean, default: false },
+    placeholder: { type: String, trim: true, maxlength: 160 },
+    showIfKey: { type: String, trim: true },
+    showIfValues: { type: [String], default: [] },
+    selectsVariant: { type: Boolean, default: false },
+    choices: { type: [OptionChoiceSchema], default: [] },
+  },
+  { _id: false }
+);
+
 const ProductSchema = new Schema<IProduct>(
   {
     slug: {
@@ -125,6 +152,7 @@ const ProductSchema = new Schema<IProduct>(
     flavorIds: [{ type: Schema.Types.ObjectId, ref: 'Flavor' }],
     kitSizes: { type: [KitSizeSchema], default: [] },
     addInOptions: { type: [ProductAddInOptionSchema], default: [] },
+    optionGroups: { type: [OptionGroupSchema], default: [] },
     inventory: {
       trackInventory: { type: Boolean, default: true },
       quantity: { type: Number, min: 0, default: 0 },

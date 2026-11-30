@@ -50,6 +50,12 @@ export interface ISiteSettings extends Document {
   defaultLocale: string;
   footer: FooterSettings;
   social: SocialLink[];
+  /** Order link, Instagram QR image and checkout payment options (edited in Admin → Settings). */
+  payments?: {
+    orderMenuUrl?: string;
+    instagramQrImage?: string;
+    options?: Array<{ label: string; handle?: string; qrImage?: string }>;
+  };
   hours: BusinessHoursEntry[];
   legalLinks: LegalLink[];
   /** Admin-editable catering content; see lib/site-content.ts for defaults. */
@@ -167,6 +173,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       ],
     },
     social: [SocialLinkSchema],
+    payments: { type: Schema.Types.Mixed },
     hours: { type: [BusinessHoursSchema], default: () => [...DEFAULT_BUSINESS_HOURS] },
     legalLinks: [LegalLinkSchema],
     catering: { type: Schema.Types.Mixed },

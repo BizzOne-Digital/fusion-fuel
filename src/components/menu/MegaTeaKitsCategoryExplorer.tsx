@@ -13,6 +13,7 @@ import {
   megaTeaKitProductSlug,
 } from '@/lib/mega-tea-kits-menu';
 import { TAKE_HOME_KITS } from '@/lib/take-home-kits-menu';
+import { getLocalized, richTextToPlainText } from '@/lib/utils';
 import type { IProduct } from '@/models/Product';
 import type { Locale } from '@/types';
 
@@ -34,15 +35,14 @@ export function MegaTeaKitsCategoryExplorer({
     ? products.find((entry) => entry.slug === megaTeaKitProductSlug(collection.collectionSlug))
     : undefined;
   const collectionImage = MEGA_TEA_KITS_MENU.heroImage;
-  const hasTakeHomeBuilder = products.some((entry) => entry.slug === TAKE_HOME_KITS.builderSlug);
+  const builderProduct = products.find((entry) => entry.slug === TAKE_HOME_KITS.builderSlug);
+  const hasTakeHomeBuilder = Boolean(builderProduct);
   const builderHref = `/products/${hasTakeHomeBuilder ? TAKE_HOME_KITS.builderSlug : MEGA_TEA_KIT_PRODUCT_SLUG}`;
-  const builderName = hasTakeHomeBuilder
-    ? locale === 'es'
-      ? TAKE_HOME_KITS.createNameEs
-      : TAKE_HOME_KITS.createName
+  const builderName = builderProduct
+    ? getLocalized(builderProduct.name, locale)
     : MAKE_YOUR_OWN_MEGA_TEA_KIT.name;
-  const builderDescription = hasTakeHomeBuilder
-    ? TAKE_HOME_KITS.description
+  const builderDescription = builderProduct
+    ? richTextToPlainText(getLocalized(builderProduct.shortDescription, locale))
     : MAKE_YOUR_OWN_MEGA_TEA_KIT.description;
 
   if (!activeCollection || !collection) {

@@ -1,10 +1,19 @@
 /**
- * Orderable menu items with simple choices (size + option pickers), taken from the
- * client's menu: hot favorites, hydration drinks and dirty soda kits.
- * One source of truth for the product pages and the one-time DB script.
+ * STARTING data for the orderable items with choices: hot favorites, hydration drinks,
+ * dirty soda kits and the Take-Home Kit builder.
+ *
+ * This is only used to create the products (scripts/add-new-menu-items.ts) and as a safety
+ * fallback. Once a product is in the database, sizes, prices, descriptions, photos and all
+ * option lists are edited in Admin → Products.
  */
 
 import { DIRTY_SODA_MENU } from '@/lib/dirty-soda-menu';
+import {
+  TAKE_HOME_KITS,
+  TAKE_HOME_KIT_VARIANTS,
+  takeHomeKitOptionGroups,
+} from '@/lib/take-home-kits-menu';
+import type { ProductOptionChoice, ProductOptionGroup } from '@/types';
 
 export interface ConfiguredSize {
   slug: string;
@@ -14,29 +23,19 @@ export interface ConfiguredSize {
   suffix: string;
 }
 
-export interface ConfiguredOptionGroup {
-  key: string;
-  label: string;
-  required: boolean;
-  /** Empty choices = free-text field. */
-  choices: readonly string[];
-  /** Only show this group while another group has a given value. */
-  showIf?: { key: string; equals: string };
-  placeholder?: string;
-}
-
 export interface ConfiguredProduct {
   slug: string;
   sku: string;
   name: string;
+  nameEs?: string;
   shortDescription: string;
+  /** Plain-text note shown under the options. */
+  description: string;
   categorySlug: string;
-  sizeLabel: string;
   sizes: readonly ConfiguredSize[];
-  optionGroups: readonly ConfiguredOptionGroup[];
-  note?: string;
-  /** Short descriptions shown under a chosen option, keyed by option value. */
-  optionDescriptions?: Record<string, string>;
+  optionGroups: ProductOptionGroup[];
+  /** Add-in slugs (from CONFIGURED_ADDINS) this product may charge. */
+  addInSlugs?: readonly string[];
 }
 
 export interface ConfiguredCategory {
@@ -46,6 +45,13 @@ export interface ConfiguredCategory {
   description: string;
   order: number;
   image: string;
+}
+
+export interface ConfiguredAddIn {
+  slug: string;
+  name: string;
+  price: number;
+  category: string;
 }
 
 export const CONFIGURED_CATEGORIES: readonly ConfiguredCategory[] = [
@@ -75,9 +81,24 @@ export const CONFIGURED_CATEGORIES: readonly ConfiguredCategory[] = [
   },
 ];
 
-const KIT_OWN = 'Create Your Own';
+export const CONFIGURED_ADDINS: readonly ConfiguredAddIn[] = [
+  {
+    slug: TAKE_HOME_KITS.extraFlavor.slug,
+    name: TAKE_HOME_KITS.extraFlavor.name,
+    price: TAKE_HOME_KITS.extraFlavor.price,
+    category: 'take-home-kits',
+  },
+  {
+    slug: TAKE_HOME_KITS.hydrationUpgrade.slug,
+    name: TAKE_HOME_KITS.hydrationUpgrade.name,
+    price: TAKE_HOME_KITS.hydrationUpgrade.price,
+    category: 'take-home-kits',
+  },
+];
 
+const KIT_OWN = 'Create Your Own';
 const dirtySoda = DIRTY_SODA_MENU;
+const plain = (labels: readonly string[]): ProductOptionChoice[] => labels.map((label) => ({ label }));
 
 export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
   {
@@ -85,15 +106,15 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
     sku: 'FFB-HOTTEA',
     name: 'Hot Tea',
     shortDescription: 'Hot tea, 10 oz.',
+    description: '',
     categorySlug: 'hot-favorites',
-    sizeLabel: 'Size',
     sizes: [{ slug: '10oz', name: '10 oz', price: 4.99, suffix: '10OZ' }],
     optionGroups: [
       {
         key: 'flavor',
         label: 'Flavor',
         required: true,
-        choices: [
+        choices: plain([
           'Raspberry',
           'Lemon',
           'Original',
@@ -102,7 +123,7 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
           'Cinnamon Chai',
           'Chai',
           'Ginger',
-        ],
+        ]),
       },
     ],
   },
@@ -111,8 +132,8 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
     sku: 'FFB-HOTCHOC',
     name: 'Hot Chocolate',
     shortDescription: 'Hot chocolate, 10 oz.',
+    description: '',
     categorySlug: 'hot-favorites',
-    sizeLabel: 'Size',
     sizes: [{ slug: '10oz', name: '10 oz', price: 6.99, suffix: '10OZ' }],
     optionGroups: [],
   },
@@ -121,8 +142,8 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
     sku: 'FFB-IMMSHOT',
     name: 'Immunity Shot',
     shortDescription: 'Immunity shot, 4 oz bottle.',
+    description: '',
     categorySlug: 'hot-favorites',
-    sizeLabel: 'Size',
     sizes: [{ slug: '4oz', name: '4 oz bottle', price: 4.99, suffix: '4OZ' }],
     optionGroups: [],
   },
@@ -131,8 +152,8 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
     sku: 'FFB-HYDR',
     name: 'Hydration Drink — Caffeine-Free',
     shortDescription: 'Caffeine-free hydration drink with aloe and your choice of flavor. No protein.',
+    description: '',
     categorySlug: 'hydration-drinks',
-    sizeLabel: 'Size',
     sizes: [
       { slug: '24oz', name: '24 oz', price: 7.99, suffix: '24OZ' },
       { slug: '32oz', name: '32 oz', price: 9.99, suffix: '32OZ' },
@@ -142,32 +163,30 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
         key: 'drink',
         label: 'Hydration drink',
         required: true,
-        choices: ['H3O Orange', 'CR7', 'H24 Hydrate Watermelon', 'Mustangs Hydration Drink'],
+        choices: [
+          { label: 'H3O Orange', description: 'H3O Orange + aloe + your choice of flavor. No protein. Caffeine-free.' },
+          { label: 'CR7', description: 'CR7 — lemon-lime electrolyte hydration. Caffeine-free.' },
+          { label: 'H24 Hydrate Watermelon', description: 'Hydrate Watermelon + aloe + your choice of flavor. No protein. Caffeine-free.' },
+          { label: 'Mustangs Hydration Drink', description: 'H3O Orange + Mango Tangerine + Blue Raspberry. Caffeine-free.' },
+        ],
       },
       {
         key: 'flavor',
         label: 'Choice of flavor',
         required: false,
-        choices: [],
+        text: true,
         placeholder: 'Tell us the flavor you would like',
+        choices: [],
       },
     ],
-    optionDescriptions: {
-      'H3O Orange': 'H3O Orange + aloe + your choice of flavor. No protein. Caffeine-free.',
-      CR7: 'CR7 — lemon-lime electrolyte hydration. Caffeine-free.',
-      'H24 Hydrate Watermelon':
-        'Hydrate Watermelon + aloe + your choice of flavor. No protein. Caffeine-free.',
-      'Mustangs Hydration Drink':
-        'H3O Orange + Mango Tangerine + Blue Raspberry. Caffeine-free.',
-    },
   },
   {
     slug: 'hydration-protein-drink',
     sku: 'FFB-HYDRPRO',
     name: 'Hydration + Protein — Caffeine-Free',
     shortDescription: 'Caffeine-free hydration with protein and aloe. No LiftOff, NRG or collagen.',
+    description: 'All six protein blends include aloe. No LiftOff, NRG or collagen.',
     categorySlug: 'hydration-drinks',
-    sizeLabel: 'Size',
     sizes: [
       { slug: '24oz', name: '24 oz', price: 9.99, suffix: '24OZ' },
       { slug: '32oz', name: '32 oz', price: 11.99, suffix: '32OZ' },
@@ -178,32 +197,23 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
         label: 'Flavor',
         required: true,
         choices: [
-          'Dancing Queen',
-          'Pink Spotlight',
-          'Berry Main Character',
-          'Wild & Confident',
-          'Tropical Diva',
-          'Sunset Sass',
+          { label: 'Dancing Queen', description: 'H3O Orange + Mango Peach Protein + Blue Blossom + aloe' },
+          { label: 'Pink Spotlight', description: 'Hydrate Watermelon + Lemonade Protein + strawberry + dragon fruit + aloe' },
+          { label: 'Berry Main Character', description: 'H3O Orange + Wild Berry Protein + pomegranate + strawberry + aloe' },
+          { label: 'Wild & Confident', description: 'Hydrate Watermelon + Wild Berry Protein + strawberry + blackberry + aloe' },
+          { label: 'Tropical Diva', description: 'H3O Orange + Mango Peach Protein + pineapple + coconut + aloe' },
+          { label: 'Sunset Sass', description: 'H3O Orange + Lemonade Protein + blood orange + strawberry + aloe' },
         ],
       },
     ],
-    optionDescriptions: {
-      'Dancing Queen': 'H3O Orange + Mango Peach Protein + Blue Blossom + aloe',
-      'Pink Spotlight': 'Hydrate Watermelon + Lemonade Protein + strawberry + dragon fruit + aloe',
-      'Berry Main Character': 'H3O Orange + Wild Berry Protein + pomegranate + strawberry + aloe',
-      'Wild & Confident': 'Hydrate Watermelon + Wild Berry Protein + strawberry + blackberry + aloe',
-      'Tropical Diva': 'H3O Orange + Mango Peach Protein + pineapple + coconut + aloe',
-      'Sunset Sass': 'H3O Orange + Lemonade Protein + blood orange + strawberry + aloe',
-    },
-    note: 'All six protein blends include aloe. No LiftOff, NRG or collagen.',
   },
   {
     slug: 'dirty-soda-kit',
     sku: 'FFB-DSODA',
     name: 'Dirty Soda To-Go Kit',
     shortDescription: 'Sparkling water, flavored syrups and optional milk, packed in a grab-and-go kit.',
+    description: dirtySoda.caffeineNote,
     categorySlug: DIRTY_SODA_MENU.slug,
-    sizeLabel: 'Size and caffeine',
     sizes: [
       { slug: '24oz', name: '24 oz — caffeine-free', price: 7.5, suffix: '24OZ' },
       { slug: '32oz', name: '32 oz — caffeine-free', price: 8.5, suffix: '32OZ' },
@@ -215,44 +225,64 @@ export const CONFIGURED_PRODUCTS: readonly ConfiguredProduct[] = [
         key: 'kit',
         label: 'Kit',
         required: true,
-        choices: [...dirtySoda.signatureKits.map((kit) => kit.name), KIT_OWN],
+        choices: [
+          ...dirtySoda.signatureKits.map((kit) => ({
+            label: kit.name,
+            description: 'liftOff' in kit ? `${kit.recipe}. ${kit.liftOff}.` : kit.recipe,
+          })),
+          { label: KIT_OWN, description: `${dirtySoda.createYourOwn.rule} ${dirtySoda.createYourOwn.milk}` },
+        ],
       },
       {
         key: 'can',
         label: 'Can flavor',
         required: true,
-        choices: dirtySoda.createYourOwn.canFlavors,
-        showIf: { key: 'kit', equals: KIT_OWN },
+        showIfKey: 'kit',
+        showIfValues: [KIT_OWN],
+        choices: plain(dirtySoda.createYourOwn.canFlavors),
       },
       {
         key: 'syrup1',
         label: 'Syrup flavor 1',
         required: true,
-        choices: dirtySoda.createYourOwn.syrupFlavors,
-        showIf: { key: 'kit', equals: KIT_OWN },
+        showIfKey: 'kit',
+        showIfValues: [KIT_OWN],
+        choices: plain(dirtySoda.createYourOwn.syrupFlavors),
       },
       {
         key: 'syrup2',
         label: 'Syrup flavor 2',
         required: true,
-        choices: dirtySoda.createYourOwn.syrupFlavors,
-        showIf: { key: 'kit', equals: KIT_OWN },
+        showIfKey: 'kit',
+        showIfValues: [KIT_OWN],
+        choices: plain(dirtySoda.createYourOwn.syrupFlavors),
       },
       {
         key: 'milk',
         label: 'Milk',
         required: true,
-        choices: ['2 milk portions', 'No milk'],
-        showIf: { key: 'kit', equals: KIT_OWN },
+        showIfKey: 'kit',
+        showIfValues: [KIT_OWN],
+        choices: plain(['2 milk portions', 'No milk']),
       },
     ],
-    optionDescriptions: Object.fromEntries(
-      dirtySoda.signatureKits.map((kit) => [
-        kit.name,
-        'liftOff' in kit ? `${kit.recipe}. ${kit.liftOff}.` : kit.recipe,
-      ])
-    ),
-    note: dirtySoda.caffeineNote,
+  },
+  {
+    slug: TAKE_HOME_KITS.builderSlug,
+    sku: TAKE_HOME_KITS.builderSku,
+    name: TAKE_HOME_KITS.createName,
+    nameEs: TAKE_HOME_KITS.createNameEs,
+    shortDescription: TAKE_HOME_KITS.description,
+    description: TAKE_HOME_KITS.note,
+    categorySlug: TAKE_HOME_KITS.categorySlug,
+    sizes: TAKE_HOME_KIT_VARIANTS.map((kit) => ({
+      slug: kit.suffix.toLowerCase(),
+      name: kit.name,
+      price: kit.price,
+      suffix: kit.suffix,
+    })),
+    optionGroups: takeHomeKitOptionGroups(),
+    addInSlugs: [TAKE_HOME_KITS.extraFlavor.slug, TAKE_HOME_KITS.hydrationUpgrade.slug],
   },
 ];
 
@@ -260,11 +290,11 @@ export function configuredProduct(slug: string): ConfiguredProduct | null {
   return CONFIGURED_PRODUCTS.find((product) => product.slug === slug) ?? null;
 }
 
+/** Products shown with the options engine (everything created by the new-items script). */
 export function isConfiguredProduct(slug: string): boolean {
   return CONFIGURED_PRODUCTS.some((product) => product.slug === slug);
 }
 
-export function configuredVariantSku(product: ConfiguredProduct, sizeSlug: string): string {
-  const size = product.sizes.find((entry) => entry.slug === sizeSlug);
-  return size ? `${product.sku}-${size.suffix}` : '';
+export function configuredVariantSku(product: ConfiguredProduct, size: ConfiguredSize): string {
+  return `${product.sku}-${size.suffix}`;
 }

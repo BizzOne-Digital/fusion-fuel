@@ -4,6 +4,8 @@ import FormField, { inputClassName, textareaClassName } from '@/components/admin
 
 export type InlineAddOnForm = {
   id?: string;
+  /** Saved slug (used by the options editor to link choices to this fee). */
+  slug?: string;
   name: { en: string; es: string };
   description: { en: string; es: string };
   priceDollars: string;

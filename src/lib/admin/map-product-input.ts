@@ -16,6 +16,8 @@ export function mapProductInput(data: ProductFormInput) {
     compareAtPrice: data.compareAtPrice,
     variants: data.variants ?? [],
     kitSizes: data.kitSizes ?? [],
+    // Only touch option groups when the form sent them, so other editors never erase them.
+    ...(data.optionGroups !== undefined ? { optionGroups: data.optionGroups } : {}),
     flavorIds: (data.flavorIds ?? []).map((id) => toObjectId(id)),
     addInOptions: (data.addInOptions ?? []).map((option) => ({
       addInId: toObjectId(option.addInId),

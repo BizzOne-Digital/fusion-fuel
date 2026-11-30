@@ -367,6 +367,22 @@ export const settingsFormSchema = z.object({
       })
     )
     .default([]),
+  payments: z
+    .object({
+      orderMenuUrl: z.union([z.string().trim().url(), z.literal('')]).optional(),
+      instagramQrImage: z.string().trim().max(500).optional(),
+      options: z
+        .array(
+          z.object({
+            label: z.string().trim().min(1).max(40),
+            handle: z.string().trim().max(120).optional(),
+            qrImage: z.string().trim().max(500).optional(),
+          })
+        )
+        .max(8)
+        .default([]),
+    })
+    .optional(),
   hours: z
     .array(
       z.object({

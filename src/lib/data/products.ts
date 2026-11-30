@@ -69,9 +69,9 @@ export async function getPublishedCategories(): Promise<IProductCategory[]> {
  * row exists (a row created later, e.g. by seed, takes precedence).
  */
 function withStaticCategories(stored: IProductCategory[]): IProductCategory[] {
-  // The kits category is shown to customers as "Take-Home Kits".
+  // The kits category shows as "Take-Home Kits" until someone renames it in Admin (a rename wins).
   const categories = stored.map((cat) =>
-    cat.slug === TAKE_HOME_KITS.categorySlug
+    cat.slug === TAKE_HOME_KITS.categorySlug && cat.name?.en === TAKE_HOME_KITS.legacyCategoryName
       ? ({
           ...cat,
           name: { en: TAKE_HOME_KITS.headline, es: TAKE_HOME_KITS.headlineEs },

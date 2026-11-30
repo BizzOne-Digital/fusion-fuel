@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import AdminHeader from '@/components/admin/AdminHeader';
 import FormField, { inputClassName, textareaClassName } from '@/components/admin/FormField';
 import LocalizedTabs from '@/components/admin/LocalizedTabs';
+import LocalImageField from '@/components/admin/LocalImageField';
 import { adminFetch } from '@/lib/admin/client';
 
 type Localized = { en: string; es: string };
@@ -73,6 +74,11 @@ export default function AdminSettingsPage() {
   const [announcementBg, setAnnouncementBg] = useState('#E8F000');
   const [announcementText, setAnnouncementText] = useState('#07090A');
   const [social, setSocial] = useState<SocialLink[]>([]);
+  const [orderMenuUrl, setOrderMenuUrl] = useState('');
+  const [instagramQrImage, setInstagramQrImage] = useState<string | null>(null);
+  const [paymentOptions, setPaymentOptions] = useState<
+    Array<{ label: string; handle: string; qrImage: string | null }>
+  >([]);
   const [hours, setHours] = useState<HourEntry[]>([]);
   const [footerColumns, setFooterColumns] = useState<FooterColumn[]>([]);
   const [legalLinks, setLegalLinks] = useState<Array<{ label: Localized; href: string }>>([]);
@@ -115,6 +121,22 @@ export default function AdminSettingsPage() {
       setAnnouncementText(announcement.textColor ?? '#07090A');
 
       setSocial((item.social as SocialLink[]) ?? []);
+      const payments = item.payments as
+        | {
+            orderMenuUrl?: string;
+            instagramQrImage?: string;
+            options?: Array<{ label: string; handle?: string; qrImage?: string }>;
+          }
+        | undefined;
+      setOrderMenuUrl(payments?.orderMenuUrl ?? '');
+      setInstagramQrImage(payments?.instagramQrImage || null);
+      setPaymentOptions(
+        (payments?.options ?? []).map((option) => ({
+          label: option.label,
+          handle: option.handle ?? '',
+          qrImage: option.qrImage || null,
+        }))
+      );
       setHours((item.hours as HourEntry[]) ?? []);
 
       const footer = item.footer as { tagline?: Localized; columns?: FooterColumn[] } | undefined;
@@ -169,6 +191,17 @@ export default function AdminSettingsPage() {
           textColor: announcementText,
         },
         social: social.filter((link) => link.url.trim()),
+        payments: {
+          orderMenuUrl: orderMenuUrl.trim(),
+          instagramQrImage: instagramQrImage ?? '',
+          options: paymentOptions
+            .filter((option) => option.label.trim())
+            .map((option) => ({
+              label: option.label.trim(),
+              handle: option.handle.trim(),
+              qrImage: option.qrImage ?? '',
+            })),
+        },
         hours,
         footer: {
           tagline: footerTagline,
@@ -339,6 +372,90 @@ export default function AdminSettingsPage() {
               </div>
             ))
           )}
+        </section>
+
+        <section className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6">
+          <h2 className="font-semibold">Ordering &amp; payments</h2>
+          <p className="text-xs text-zinc-500">
+            Leave a field empty to keep the built-in default. Upload a new QR image here any time
+            it changes; the website updates right away.
+          </p>
+          <FormField label="Order Now button link">
+            <input
+              className={inputClassName()}
+              placeholder="https://… (empty = built-in order menu)"
+              value={orderMenuUrl}
+              onChange={(e) => setOrderMenuUrl(e.target.value)}
+            />
+          </FormField>
+          <LocalImageField
+            label="Instagram QR code (Follow us section)"
+            folder="misc"
+            value={instagramQrImage}
+            onChange={setInstagramQrImage}
+          />
+
+          <div className="flex items-center justify-between pt-2">
+            <h3 className="text-sm font-semibold">Checkout payment options ({paymentOptions.length})</h3>
+            <button
+              type="button"
+              className="text-sm text-orange-600 hover:underline"
+              onClick={() =>
+                setPaymentOptions((prev) => [...prev, { label: '', handle: '', qrImage: null }])
+              }
+            >
+              + Add payment option
+            </button>
+          </div>
+          <p className="text-xs text-zinc-500">
+            If this list is empty, Venmo, Zelle and Cash App show with the built-in details. Add
+            your own to replace them.
+          </p>
+          {paymentOptions.map((option, index) => (
+            <div key={index} className="space-y-3 rounded-lg border border-zinc-200 p-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FormField label="Name (e.g. Venmo)">
+                  <input
+                    className={inputClassName()}
+                    value={option.label}
+                    onChange={(e) =>
+                      setPaymentOptions((prev) =>
+                        prev.map((entry, i) => (i === index ? { ...entry, label: e.target.value } : entry))
+                      )
+                    }
+                  />
+                </FormField>
+                <FormField label="Handle shown to customers">
+                  <input
+                    className={inputClassName()}
+                    value={option.handle}
+                    onChange={(e) =>
+                      setPaymentOptions((prev) =>
+                        prev.map((entry, i) => (i === index ? { ...entry, handle: e.target.value } : entry))
+                      )
+                    }
+                  />
+                </FormField>
+              </div>
+              <LocalImageField
+                label="QR code image"
+                folder="misc"
+                value={option.qrImage}
+                onChange={(url) =>
+                  setPaymentOptions((prev) =>
+                    prev.map((entry, i) => (i === index ? { ...entry, qrImage: url } : entry))
+                  )
+                }
+              />
+              <button
+                type="button"
+                className="text-sm text-red-600"
+                onClick={() => setPaymentOptions((prev) => prev.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
         </section>
 
         <section className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6">

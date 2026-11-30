@@ -46,6 +46,10 @@ export async function PUT(request: Request) {
       ...data.announcement,
     };
     settings.social = data.social;
+    if (data.payments) {
+      settings.payments = data.payments;
+      settings.markModified('payments');
+    }
     settings.hours = data.hours;
     if (data.footer) settings.footer = data.footer;
     if (data.legalLinks) settings.legalLinks = data.legalLinks;

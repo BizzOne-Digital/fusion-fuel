@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { SectionReveal } from '@/components/motion/SectionReveal';
-import { CONTACT } from '@/lib/brand-content';
 import { useSiteContact } from '@/context/SiteSettingsContext';
 import { getSocialFollowCopy } from '@/lib/marketing-i18n';
 import type { Locale } from '@/types';
@@ -20,7 +19,7 @@ interface SocialFollowSectionProps {
 
 export function SocialFollowSection({ locale, social = [] }: SocialFollowSectionProps) {
   const copy = getSocialFollowCopy(locale);
-  const { instagram, facebook, tiktok } = useSiteContact();
+  const { instagram, facebook, tiktok, instagramQrImage } = useSiteContact();
   void social; // kept for API compatibility; values now come from site settings
 
   return (
@@ -30,7 +29,7 @@ export function SocialFollowSection({ locale, social = [] }: SocialFollowSection
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center md:flex-row md:text-left">
             <div className="relative h-44 w-44 shrink-0 overflow-hidden rounded-2xl bg-white/10 shadow-lg">
               <Image
-                src={CONTACT.instagramQrImage}
+                src={instagramQrImage}
                 alt={copy.qrAlt(instagram.label)}
                 fill
                 className="object-cover"
