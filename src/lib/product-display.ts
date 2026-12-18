@@ -1,6 +1,12 @@
 import type { IProduct } from '@/models/Product';
 import { acaiBowlMenuItem } from '@/lib/acai-bowls-menu';
 import { waffleMenuItem } from '@/lib/waffles-menu';
+import {
+  LEGACY_KIT_PRICE_CENTS,
+  isMegaTeaKitDetailProduct,
+  megaTeaKitPriceCents,
+  megaTeaKitPricingSummary,
+} from '@/lib/mega-tea-kits-menu';
 import { normalizeStorefrontImageUrl } from '@/lib/storefront-image';
 
 /** Admin-managed images (Mongo-backed or legacy disk uploads). */
@@ -59,6 +65,31 @@ export function getVariantPriceCents(product: IProduct, variantSku: string): num
 export function getVariantBySku(product: IProduct, variantSku: string) {
   const sku = variantSku.trim().toUpperCase();
   return product.variants.find((entry) => entry.sku === sku);
+}
+
+/**
+ * Older kit products (mega-tea-kit-*) were stored at a flat $12.00. Until the stored record is
+ * updated (see scripts/fix-legacy-kit-prices.ts), show the corrected price and wording. A price
+ * an admin has already changed is left alone.
+ */
+export function normalizeLegacyKitProduct<T extends IProduct>(product: T): T {
+  if (!isMegaTeaKitDetailProduct(product.slug)) return product;
+  const fixCents = (cents: number) =>
+    cents === LEGACY_KIT_PRICE_CENTS ? megaTeaKitPriceCents() : cents;
+  const fixText = (text?: string) =>
+    text?.replace(/\$12(\.00)?\s+each/gi, megaTeaKitPricingSummary()) ?? '';
+  return {
+    ...product,
+    basePrice: fixCents(product.basePrice),
+    kitSizes: (product.kitSizes ?? []).map((size) => ({ ...size, price: fixCents(size.price) })),
+    shortDescription: product.shortDescription
+      ? {
+          ...product.shortDescription,
+          en: fixText(product.shortDescription.en),
+          es: fixText(product.shortDescription.es),
+        }
+      : product.shortDescription,
+  };
 }
 
 export function formatKitPriceSummary(product: IProduct, locale: 'en' | 'es' = 'en'): string {

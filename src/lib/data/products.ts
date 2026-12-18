@@ -6,6 +6,7 @@ import AddIn from '@/models/AddIn';
 import { serializeForClient } from '@/lib/utils';
 import { DIRTY_SODA_MENU } from '@/lib/dirty-soda-menu';
 import { TAKE_HOME_KITS } from '@/lib/take-home-kits-menu';
+import { normalizeLegacyKitProduct } from '@/lib/product-display';
 import type { IProduct } from '@/models/Product';
 import type { IProductCategory } from '@/models/ProductCategory';
 import type { IFlavor } from '@/models/Flavor';
@@ -36,7 +37,7 @@ export async function getPublishedProducts(options?: {
 
     let q = Product.find(query).sort({ order: 1, createdAt: -1 });
     if (options?.limit) q = q.limit(options.limit);
-    return serializeForClient(await q.lean<IProduct[]>());
+    return serializeForClient(await q.lean<IProduct[]>()).map(normalizeLegacyKitProduct);
   } catch {
     return [];
   }
@@ -46,7 +47,7 @@ export async function getProductBySlug(slug: string): Promise<IProduct | null> {
   try {
     await connectDB();
     const product = await Product.findOne({ slug, status: 'published' }).lean<IProduct>();
-    return product ? serializeForClient(product) : null;
+    return product ? normalizeLegacyKitProduct(serializeForClient(product)) : null;
   } catch {
     return null;
   }

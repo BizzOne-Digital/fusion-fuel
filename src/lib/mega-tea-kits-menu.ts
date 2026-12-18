@@ -19,7 +19,7 @@ export const MEGA_TEA_KITS_MENU = {
   },
   factsImage: {
     url: '/images/mega-tea-kits/facts.jpg',
-    alt: 'Mega Tea Kit facts — individually packaged kits with herbal tea, LiftOff, collagen, aloe, and beverage enhancer',
+    alt: 'Fusion take-home kits — individually packaged kits with ingredients such as herbal tea, LiftOff, aloe, and beverage enhancer. Ingredients vary by kit type.',
   },
   kitProducts: [
     'Herbal Tea Concentrate',
@@ -116,6 +116,9 @@ export function megaTeaKitCollectionFromProduct(slug: string): FlavorCollectionS
 export function megaTeaKitProductName(collectionName: string): string {
   return `Mega Tea Kit — ${collectionName}`;
 }
+
+/** The old flat kit price (cents) that older stored kit products may still carry. */
+export const LEGACY_KIT_PRICE_CENTS = 1200;
 
 export function megaTeaKitPriceCents(): number {
   return Math.round(MEGA_TEA_KITS_MENU.price * 100);
