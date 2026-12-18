@@ -31,6 +31,10 @@ export const DEFAULT_PAYMENT_OPTIONS = [
 /** Online ordering menu (loaded teas, protein coffee, shakes, açaí bowls). */
 export const ORDER_MENU_URL = 'https://menu.fusionfuelboost.com';
 
+/** Direct links into the online ordering menu. */
+export const TAKE_HOME_KITS_URL = `${ORDER_MENU_URL}/take-home-kits`;
+export const MONTHLY_KIT_CLUB_URL = `${ORDER_MENU_URL}/monthly-kit-club`;
+
 export const VENMO_CHECKOUT = {
   qrImage: CONTACT.venmoQrImage,
   handle: CONTACT.venmoHandle,
@@ -50,7 +54,10 @@ export const MONTHLY_TEA_CLUB = {
     product: 'Surprise yourself with curated monthly tea kits.',
   },
   surpriseNote:
-    'Pick how many kits you want each month — flavors are a monthly surprise, delivered locally or shipped nationwide.',
+    'Choose Energy, Hydration, Mega Beauty, or Hydration Beauty, and 6, 12, 20, or 30 kits per month. Fusion selects the flavors.',
+  pricingNote:
+    'Club pricing is finalized personally. Shipping is $7.99 per monthly shipment. There is no automatic billing.',
+  kitTypes: ['Energy', 'Hydration', 'Mega Beauty', 'Hydration Beauty'],
   cta: 'Join the Club',
   ctaDetail: 'Complete the sign-up form below to join the club.',
   joinHeadline: 'JOIN THE CLUB',
@@ -76,7 +83,7 @@ export const MONTHLY_TEA_CLUB = {
     {
       title: 'New Flavors Every Month',
       description:
-        'Every box features surprise loaded tea blends you have not tried before — curated fresh each month.',
+        'Fusion selects the flavors for your kits each month, so there is always something new to try.',
     },
     {
       title: 'Easy Step-by-Step Guide',
@@ -89,14 +96,14 @@ export const MONTHLY_TEA_CLUB = {
     {
       title: 'A Surprise Every Month',
       description:
-        'You choose how many kits — we surprise you with new flavors, delivered or shipped to your door.',
+        'You choose the kit type and how many kits — Fusion selects the flavors, delivered or shipped to your door.',
     },
   ],
   whatsInside: [
-    'Surprise Loaded Tea Kits',
+    'Your Choice of Kit Type',
     'Easy Step-by-Step Guide',
     'Wellness Boosters & Add-Ins',
-    'New Flavors Every Month',
+    'Flavors Selected by Fusion',
     'Delivered or Shipped Monthly',
   ],
 } as const;
@@ -113,11 +120,12 @@ export const HOME_HERO = {
     'Loaded Teas, protein-forward favorites, açaí bowls and more—crafted to complement your active lifestyle.',
   ctaOrder: 'Order Now',
   ctaPrimary: 'Shop Take-Home Kits',
+  kitsHref: TAKE_HOME_KITS_URL,
   ctaSecondary: 'Explore the Menu',
   ctaTertiary: 'Book Catering',
   features: [
     { label: '100+ Flavor Combinations', href: '/menu?category=mega-teas', icon: 'cup' as const },
-    { label: 'Build Your Kit', href: '/menu?category=mega-tea-kits', icon: 'kit' as const },
+    { label: 'Build Your Kit', href: TAKE_HOME_KITS_URL, icon: 'kit' as const },
     { label: 'Catering for Every Occasion', href: '/booking', icon: 'catering' as const },
   ],
 } as const;

@@ -16,11 +16,25 @@ const FEATURE_ICONS = {
   catering: UtensilsCrossed,
 } as const;
 
+function FeatureLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 interface HomeHeroSectionProps {
   locale: Locale;
   fuelLine: string;
   boostLine?: string;
-  kitHref: string;
   backgroundUrl?: string;
 }
 
@@ -28,7 +42,6 @@ export function HomeHeroSection({
   locale,
   fuelLine,
   boostLine,
-  kitHref,
   backgroundUrl = SITE_IMAGES.heroDrinks,
 }: HomeHeroSectionProps) {
   const hero = getHomeHero(locale);
@@ -87,12 +100,12 @@ export function HomeHeroSection({
           </div>
 
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 sm:mt-6">
-            <Link
-              href={kitHref}
+            <a
+              href={hero.kitsHref}
               className="inline-block text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:text-[#F5FF00] sm:text-sm sm:tracking-[0.18em]"
             >
               {hero.ctaPrimary}
-            </Link>
+            </a>
             <Link
               href="/menu"
               className="inline-block text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:text-[#F5FF00] sm:text-sm sm:tracking-[0.18em]"
@@ -108,7 +121,7 @@ export function HomeHeroSection({
           {hero.features.map((feature) => {
             const Icon = FEATURE_ICONS[feature.icon];
             return (
-              <Link
+              <FeatureLink
                 key={feature.label}
                 href={feature.href}
                 className="group flex items-center justify-center gap-3 px-6 py-5 text-center transition hover:bg-white/5 sm:py-6"
@@ -117,7 +130,7 @@ export function HomeHeroSection({
                 <span className="text-xs font-bold uppercase tracking-[0.16em] text-white sm:text-[13px]">
                   {feature.label}
                 </span>
-              </Link>
+              </FeatureLink>
             );
           })}
         </div>

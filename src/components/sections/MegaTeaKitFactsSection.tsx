@@ -1,16 +1,15 @@
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/Button';
-import { MEGA_TEA_KITS_MENU, megaTeaKitPricingSummary } from '@/lib/mega-tea-kits-menu';
+import { TAKE_HOME_KITS_URL } from '@/lib/brand-content';
+import { MEGA_TEA_KITS_MENU } from '@/lib/mega-tea-kits-menu';
 import { getMegaTeaKitsMarketing } from '@/lib/marketing-i18n';
 import type { Locale } from '@/types';
 
 interface MegaTeaKitFactsSectionProps {
   locale: Locale;
-  kitHref: string;
 }
 
-export function MegaTeaKitFactsSection({ locale, kitHref }: MegaTeaKitFactsSectionProps) {
+export function MegaTeaKitFactsSection({ locale }: MegaTeaKitFactsSectionProps) {
   const marketing = getMegaTeaKitsMarketing(locale);
 
   return (
@@ -21,14 +20,14 @@ export function MegaTeaKitFactsSection({ locale, kitHref }: MegaTeaKitFactsSecti
           <h2 className="mt-3 font-display text-4xl text-carbon md:text-5xl">{marketing.headline}</h2>
           <p className="mt-4 text-lg leading-relaxed text-grey">{marketing.convenienceNote}</p>
           <p className="mt-3 text-grey">{marketing.description}</p>
-          <p className="mt-4 font-display text-2xl text-pink">{megaTeaKitPricingSummary()}</p>
+          <p className="mt-4 font-display text-2xl text-pink">{marketing.pricingLine}</p>
 
           <div className="mt-8">
             <p className="text-sm font-semibold uppercase tracking-wide text-carbon">
-              {marketing.kitProductsLabel}
+              {marketing.kitTypesLabel}
             </p>
             <ul className="mt-4 space-y-3">
-              {MEGA_TEA_KITS_MENU.kitProducts.map((product) => (
+              {marketing.kitTypes.map((product) => (
                 <li key={product} className="flex items-center gap-3 text-carbon">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-lime" aria-hidden />
                   <span>{product}</span>
@@ -37,9 +36,9 @@ export function MegaTeaKitFactsSection({ locale, kitHref }: MegaTeaKitFactsSecti
             </ul>
           </div>
 
-          <Link href={kitHref} className="mt-8 inline-block">
+          <a href={TAKE_HOME_KITS_URL} className="mt-8 inline-block">
             <Button size="lg">{marketing.shopCta}</Button>
-          </Link>
+          </a>
         </div>
 
         <div className="relative mx-auto w-full max-w-xl lg:max-w-none">

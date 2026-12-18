@@ -82,7 +82,7 @@ export function MonthlyTeaClubJoinPanel({ locale: localeProp }: MonthlyTeaClubJo
       '',
       `Plan: ${selectedPlanLabel} per month`,
       `Fulfillment: ${fulfillmentLabel}`,
-      'Flavors: Monthly surprise (curated by Fusion Fuel & Boost Co.)',
+      'Flavors: Selected by Fusion Fuel & Boost Co.',
       '',
       data.message?.trim() ? `Notes from customer:\n${data.message.trim()}` : '',
     ]
@@ -130,6 +130,7 @@ export function MonthlyTeaClubJoinPanel({ locale: localeProp }: MonthlyTeaClubJo
           {locale === 'es' ? '¿Cuántos kits al mes?' : 'How Many Kits Per Month?'}
         </h3>
         <p className="mt-3 text-base text-grey">{club.surpriseNote}</p>
+        <p className="mt-2 text-sm text-grey">{club.pricingNote}</p>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -265,7 +266,7 @@ export function MonthlyTeaClubJoinPanel({ locale: localeProp }: MonthlyTeaClubJo
             <p className="rounded-xl bg-white px-4 py-3 text-sm text-grey">
               {locale === 'es' ? 'Resumen: ' : 'Summary: '}
               <strong className="text-carbon">{selectedPlanLabel}</strong>
-              {locale === 'es' ? ' por mes · sabores sorpresa · ' : ' per month · surprise flavors · '}
+              {locale === 'es' ? ' por mes · sabores elegidos por Fusion · ' : ' per month · flavors selected by Fusion · '}
               <strong className="text-carbon">
                 {club.fulfillmentOptions.find((option) => option.slug === fulfillment)?.label}
               </strong>

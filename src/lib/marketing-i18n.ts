@@ -4,6 +4,7 @@ import {
   CATERING_TAGLINE as EN_CATERING_TAGLINE,
   DELIVERY as EN_DELIVERY,
   HOME_HERO as EN_HOME_HERO,
+  TAKE_HOME_KITS_URL,
   MONTHLY_TEA_CLUB as EN_MONTHLY_TEA_CLUB,
   VENMO_CHECKOUT as EN_VENMO,
 } from '@/lib/brand-content';
@@ -35,11 +36,12 @@ export function getHomeHero(locale: Locale) {
       'Loaded teas, favoritos con proteína, bowls de açaí y más — elaborados para complementar tu estilo de vida activo.',
     ctaOrder: 'Ordenar ahora',
     ctaPrimary: 'Comprar Kits para Llevar',
+    kitsHref: TAKE_HOME_KITS_URL,
     ctaSecondary: 'Explorar el menú',
     ctaTertiary: 'Reservar catering',
     features: [
       { label: 'Más de 100 combinaciones de sabor', href: '/menu?category=mega-teas', icon: 'cup' as const },
-      { label: 'Arma tu kit', href: '/menu?category=mega-tea-kits', icon: 'kit' as const },
+      { label: 'Arma tu kit', href: TAKE_HOME_KITS_URL, icon: 'kit' as const },
       { label: 'Catering para cada ocasión', href: '/booking', icon: 'catering' as const },
     ],
   };
@@ -59,7 +61,10 @@ export function getMonthlyTeaClub(locale: Locale) {
       product: 'Sorpréndete con kits de té curados cada mes.',
     },
     surpriseNote:
-      'Elige cuántos kits quieres cada mes — los sabores son sorpresa mensual, con entrega local o envío a todo el país.',
+      'Elige Energy, Hydration, Mega Beauty o Hydration Beauty, y 6, 12, 20 o 30 kits al mes. Fusion selecciona los sabores.',
+    pricingNote:
+      'El precio del club se confirma personalmente. El envío cuesta $7.99 por envío mensual. No hay cobro automático.',
+    kitTypes: ['Energy', 'Hydration', 'Mega Beauty', 'Hydration Beauty'],
     cta: 'Únete al club',
     ctaDetail: 'Completa el formulario de abajo para unirte al club.',
     joinHeadline: 'ÚNETE AL CLUB',
@@ -85,7 +90,7 @@ export function getMonthlyTeaClub(locale: Locale) {
       {
         title: 'Sabores nuevos cada mes',
         description:
-          'Cada caja trae blends de loaded tea que no has probado — seleccionados frescos cada mes.',
+            'Fusion selecciona los sabores de tus kits cada mes, así siempre hay algo nuevo que probar.',
       },
       {
         title: 'Guía paso a paso',
@@ -98,14 +103,14 @@ export function getMonthlyTeaClub(locale: Locale) {
       {
         title: 'Una sorpresa cada mes',
         description:
-          'Tú eliges cuántos kits — nosotros te sorprendemos con sabores nuevos, entregados o enviados a tu puerta.',
+          'Tú eliges el tipo de kit y cuántos — Fusion selecciona los sabores, entregados o enviados a tu puerta.',
       },
     ],
     whatsInside: [
-      'Kits sorpresa de Loaded Tea',
+      'El tipo de kit que elijas',
       'Guía paso a paso fácil',
       'Boosters y add-ins de bienestar',
-      'Sabores nuevos cada mes',
+      'Sabores seleccionados por Fusion',
       'Entrega o envío mensual',
     ],
   };
@@ -137,7 +142,14 @@ export function getMegaTeaKitsMarketing(locale: Locale) {
       description: 'Make loaded teas at home with premium boosters and the flavor enhancer of your choice.',
       convenienceNote:
         'Mega Tea Kits come individually packaged - everything you need to make loaded tea at home.',
-      kitProductsLabel: 'Each kit includes 5 products',
+      kitTypesLabel: 'Choose your kit',
+      kitTypes: [
+        'Mega Beauty Kit — $11.99',
+        'Energy Tea Kit — starting at $6.99',
+        'Hydration Kit — starting at $6.99',
+        'Hydration Beauty Kit — includes collagen',
+      ],
+      pricingLine: 'Mega Beauty $11.99. Energy and Hydration starting at $6.99.',
       shopCta: 'Shop Take-Home Kits',
       eyebrow: 'Made to Go',
     };
@@ -148,7 +160,14 @@ export function getMegaTeaKitsMarketing(locale: Locale) {
       'Prepara loaded teas en casa con boosters premium y el potenciador de sabor que elijas.',
     convenienceNote:
       'Los Mega Tea Kits vienen empaquetados individualmente — todo lo que necesitas para hacer loaded tea en casa.',
-    kitProductsLabel: 'Cada kit incluye 5 productos',
+    kitTypesLabel: 'Elige tu kit',
+    kitTypes: [
+      'Mega Beauty Kit — $11.99',
+      'Energy Tea Kit — desde $6.99',
+      'Hydration Kit — desde $6.99',
+      'Hydration Beauty Kit — incluye colágeno',
+    ],
+    pricingLine: 'Mega Beauty $11.99. Energy e Hydration desde $6.99.',
     shopCta: 'Ver Kits para Llevar',
     eyebrow: 'Hecho para llevar',
   };
@@ -162,12 +181,12 @@ export function getHomePageCopy(locale: Locale) {
     howItWorksTitle: isEs ? 'Cómo funciona' : 'How It Works',
     howItWorksSteps: isEs
       ? [
-          { step: '1', title: 'Elige tu plan', desc: 'Selecciona una caja de 6, 12, 20 o 30 kits y tus sabores.' },
+          { step: '1', title: 'Elige tu plan', desc: 'Elige el tipo de kit y una caja de 6, 12, 20 o 30 kits. Fusion selecciona los sabores.' },
           { step: '2', title: 'Entrega mensual', desc: 'Recibe blends de loaded tea, guías, boosters y sorpresas dulces.' },
           { step: '3', title: 'Bebe y disfruta', desc: 'Prepara tés energizantes en casa — o reserva catering para tu próximo evento.' },
         ]
       : [
-          { step: '1', title: 'Choose Your Plan', desc: 'Pick a 6, 12, 20, or 30 tea kit box and select your flavors.' },
+          { step: '1', title: 'Choose Your Plan', desc: 'Pick Energy, Hydration, Mega Beauty, or Hydration Beauty, and 6, 12, 20, or 30 kits. Fusion selects the flavors.' },
           { step: '2', title: 'Delivered Monthly', desc: 'Receive loaded tea blends, guides, boosters, and sweet surprises.' },
           { step: '3', title: 'Sip & Enjoy', desc: 'Make energizing teas at home — or book catering for your next event.' },
         ],

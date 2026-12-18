@@ -12,7 +12,7 @@ export const MEGA_TEA_KIT_PRODUCT_SLUG = 'mega-tea-kit-builder';
 export const MEGA_TEA_KITS_MENU = {
   headline: 'Mega Tea Kits',
   description: 'Make loaded teas at home with premium boosters and your choice of flavor enhancer.',
-  price: 12,
+  price: 11.99,
   heroImage: {
     url: '/images/mega-tea-kits/hero.jpg',
     alt: 'Mega Tea Kit with colorful flavor pouches and an iced loaded tea',
@@ -122,7 +122,7 @@ export function megaTeaKitPriceCents(): number {
 }
 
 export function megaTeaKitPricingSummary(): string {
-  return `${formatUsd(MEGA_TEA_KITS_MENU.price)} each`;
+  return `Mega Beauty ${formatUsd(MEGA_TEA_KITS_MENU.price)} · Energy and Hydration starting at ${formatUsd(6.99)}`;
 }
 
 export function megaTeaKitIncludesSummary(): string {

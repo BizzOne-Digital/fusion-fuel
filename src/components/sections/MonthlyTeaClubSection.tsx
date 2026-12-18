@@ -7,6 +7,7 @@ import {
   getHomePageCopy,
   getMonthlyTeaClub,
 } from '@/lib/marketing-i18n';
+import { MONTHLY_KIT_CLUB_URL } from '@/lib/brand-content';
 import { resolveContact } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 import type { Locale } from '@/types';
@@ -59,11 +60,12 @@ export function MonthlyTeaClubSection({ locale = 'en', embedded = false, caterin
               <p className="text-xl font-semibold text-carbon md:text-2xl">{club.taglines.primary}</p>
               <p className="text-lg italic text-pink">{club.taglines.secondary}</p>
               <p className="max-w-xl text-base text-grey">{club.surpriseNote}</p>
+              <p className="max-w-xl text-sm text-grey">{club.pricingNote}</p>
             </div>
 
             <div className="mt-8">
               <a
-                href="#club-signup"
+                href={MONTHLY_KIT_CLUB_URL}
                 className="inline-flex items-center justify-center rounded-full bg-lime px-8 py-4 text-lg font-semibold text-ink transition hover:brightness-95"
               >
                 {club.cta}

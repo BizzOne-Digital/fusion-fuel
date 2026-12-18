@@ -23,8 +23,6 @@ import type { IProductCategory } from '@/models/ProductCategory';
 import type { IService } from '@/models/Service';
 import type { ISiteSettings } from '@/models/SiteSettings';
 
-const MEGA_TEA_KITS_MENU_HREF = '/menu?category=mega-tea-kits';
-
 interface HomePageSectionsProps {
   locale: Locale;
   hero: {
@@ -57,7 +55,6 @@ export function HomePageSections({
         locale={locale}
         fuelLine={fuelLine}
         boostLine={boostLine || undefined}
-        kitHref={MEGA_TEA_KITS_MENU_HREF}
         backgroundUrl={hero.backgroundImage?.url ?? SITE_IMAGES.heroDrinks}
       />
 
@@ -67,7 +64,7 @@ export function HomePageSections({
       </SectionReveal>
 
       <SectionReveal>
-        <MegaTeaKitFactsSection locale={locale} kitHref={MEGA_TEA_KITS_MENU_HREF} />
+        <MegaTeaKitFactsSection locale={locale} />
       </SectionReveal>
 
       <AcaiBowlEventSection locale={locale} />
