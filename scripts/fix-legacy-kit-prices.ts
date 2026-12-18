@@ -52,7 +52,7 @@ async function main() {
     for (const lang of ['en', 'es'] as const) {
       const text = product.shortDescription?.[lang];
       if (text && /\$12(\.00)?\s+each/i.test(text)) {
-        product.shortDescription[lang] = text.replace(/\$12(\.00)?\s+each/gi, megaTeaKitPricingSummary());
+        product.shortDescription[lang] = text.replace(/\$12(\.00)?\s+each/gi, () => megaTeaKitPricingSummary());
         touched = true;
       }
     }

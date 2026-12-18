@@ -77,7 +77,7 @@ export function normalizeLegacyKitProduct<T extends IProduct>(product: T): T {
   const fixCents = (cents: number) =>
     cents === LEGACY_KIT_PRICE_CENTS ? megaTeaKitPriceCents() : cents;
   const fixText = (text?: string) =>
-    text?.replace(/\$12(\.00)?\s+each/gi, megaTeaKitPricingSummary()) ?? '';
+    text?.replace(/\$12(\.00)?\s+each/gi, () => megaTeaKitPricingSummary()) ?? '';
   return {
     ...product,
     basePrice: fixCents(product.basePrice),
